@@ -2,28 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#14181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SwingLab">
+<meta name="description" content="Markerless hitting biomechanics — analyze a swing clip in your browser.">
 <title>SwingLab — Markerless Hitting Biomechanics</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --slate:#14181d;        /* darkened film room */
-    --panel:#1b2128;
-    --panel-2:#222a32;
-    --line:rgba(236,231,221,0.10);
-    --line-strong:rgba(236,231,221,0.22);
-    --chalk:#ECE7DD;        /* chalk line */
-    --muted:#8A93A0;
-    --clay:#E07A3E;         /* infield clay — primary accent */
-    --clay-deep:#C2602B;
-    --stitch:#E23B2E;       /* ball stitch — contact / alert */
-    --grass:#6FA85A;        /* good */
-    --amber:#E8B84B;        /* warning */
-    --sky:#5BA9C8;          /* info */
+    --slate:#14181d; --panel:#1b2128; --panel-2:#222a32;
+    --line:rgba(236,231,221,0.10); --line-strong:rgba(236,231,221,0.22);
+    --chalk:#ECE7DD; --muted:#8F98A5;
+    --clay:#E07A3E; --clay-deep:#C2602B; --stitch:#E23B2E;
+    --grass:#6FA85A; --amber:#E8B84B; --sky:#5BA9C8;
     --r:14px;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --cond:'Saira Condensed',sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
@@ -32,232 +35,293 @@
       radial-gradient(1200px 600px at 80% -10%, rgba(224,122,62,0.10), transparent 60%),
       radial-gradient(900px 500px at -10% 110%, rgba(91,169,200,0.07), transparent 60%),
       var(--slate);
-    color:var(--chalk);
-    font-family:'Inter',system-ui,sans-serif;
-    line-height:1.5;
-    overflow-x:hidden;
+    background-attachment:fixed;
+    color:var(--chalk); font-family:'Inter',system-ui,sans-serif; line-height:1.5; overflow-x:hidden;
   }
-  .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px;}
+  button{font:inherit;}
+  :focus-visible{outline:2px solid var(--clay);outline-offset:2px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 80px max(16px,env(safe-area-inset-left));}
 
   /* ---------- header ---------- */
   header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
-    padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:24px;}
+    padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px;}
   .brand{display:flex;align-items:center;gap:14px;}
-  .mark{width:46px;height:46px;flex:0 0 auto;position:relative;}
+  .mark{width:46px;height:46px;flex:0 0 auto;}
   .mark svg{width:100%;height:100%;display:block;}
-  .title h1{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:30px;letter-spacing:.06em;
-    text-transform:uppercase;line-height:.95;}
+  .title h1{font-family:var(--cond);font-weight:800;font-size:30px;letter-spacing:.06em;text-transform:uppercase;line-height:.95;}
   .title h1 b{color:var(--clay);font-weight:800;}
-  .title .sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
-    letter-spacing:.18em;text-transform:uppercase;margin-top:3px;}
-  .status{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
-    letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 0 rgba(0,0,0,0);}
+  .title .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin-top:3px;}
+  .status{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;}
   .dot.live{background:var(--grass);animation:pulse 1.6s infinite;}
   .dot.work{background:var(--amber);animation:pulse 1s infinite;}
   .dot.err{background:var(--stitch);}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(111,168,90,.5);}70%{box-shadow:0 0 0 7px rgba(111,168,90,0);}100%{box-shadow:0 0 0 0 rgba(111,168,90,0);}}
 
+  /* ---------- buttons ---------- */
+  .btn{font-family:var(--cond);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px;border:none;border-radius:9px;
+    padding:11px 20px;cursor:pointer;transition:transform .12s, filter .15s, border-color .15s;white-space:nowrap;}
+  .btn:active{transform:translateY(1px);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.primary{background:var(--clay);color:#1a1208;}
+  .btn.primary:hover:not(:disabled){filter:brightness(1.07);}
+  .btn.ghost{background:transparent;color:var(--chalk);border:1px solid var(--line-strong);}
+  .btn.ghost:hover:not(:disabled){border-color:var(--chalk);}
+  .btn.danger{background:var(--stitch);color:#fff;}
+  .btn.sm{font-size:12.5px;padding:8px 14px;}
+  .mini{background:var(--panel-2);color:var(--chalk);border:1px solid var(--line-strong);border-radius:7px;
+    padding:6px 11px;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;cursor:pointer;}
+  .mini:hover:not(:disabled){border-color:var(--clay);color:var(--clay);}
+  .mini:disabled{opacity:.4;cursor:not-allowed;}
+  .linkbtn{background:none;border:none;color:var(--clay);font-family:var(--mono);font-size:12px;letter-spacing:.04em;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;}
+  .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;}
+  .seg button{background:transparent;color:var(--muted);border:none;padding:7px 12px;font-family:var(--mono);font-size:12px;cursor:pointer;letter-spacing:.06em;}
+  .seg button.on{background:var(--panel-2);color:var(--clay);}
+  .seg button:disabled{opacity:.35;cursor:not-allowed;}
+
+  /* ---------- hitter bar ---------- */
+  .hitterbar{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:14px;}
+  .hitterbar > .lbl{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;flex:none;}
+  .chips{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:2px;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:none;display:inline-flex;align-items:center;gap:7px;background:var(--panel-2);border:1px solid var(--line-strong);color:var(--chalk);
+    border-radius:999px;padding:6px 13px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:border-color .15s, background .15s;}
+  .chip small{font-family:var(--mono);font-size:11px;color:var(--muted);}
+  .chip:hover{border-color:var(--chalk);}
+  .chip.on{border-color:var(--clay);background:rgba(224,122,62,.14);color:var(--clay);}
+  .chip.on small{color:var(--clay);}
+  .chip.add{border-style:dashed;color:var(--muted);background:transparent;}
+  .chips .none{font-family:var(--mono);font-size:12px;color:var(--muted);padding:6px 2px;white-space:nowrap;}
+  .hb-right{display:flex;gap:10px;align-items:center;flex:none;}
+  .syncstate{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.06em;}
+  @media(max-width:640px){
+    .hitterbar{flex-wrap:wrap;}
+    .chips{order:3;flex-basis:100%;}
+  }
+  .cloudbanner{display:none;background:rgba(232,184,75,.10);border:1px solid rgba(232,184,75,.30);border-radius:10px;
+    padding:11px 14px;margin-bottom:14px;font-size:13px;color:#f0e3c4;font-family:var(--mono);line-height:1.6;}
+  .cloudbanner.show{display:block;}
+  .cloudbanner b{color:var(--amber);}
+
   /* ---------- intake ---------- */
   .intake{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;}
-  .drop{padding:40px 26px;text-align:center;border:1.5px dashed var(--line-strong);margin:18px;border-radius:12px;
-    transition:border-color .18s, background .18s;cursor:pointer;position:relative;}
+  .drop{padding:40px 24px;text-align:center;border:1.5px dashed var(--line-strong);margin:18px;border-radius:12px;
+    transition:border-color .18s, background .18s;cursor:pointer;}
   .drop.over{border-color:var(--clay);background:rgba(224,122,62,0.06);}
-  .drop h2{font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;
-    text-transform:uppercase;margin-bottom:6px;}
-  .drop p{color:var(--muted);font-size:13.5px;max-width:460px;margin:0 auto 16px;}
+  .drop h2{font-family:var(--cond);font-weight:600;font-size:23px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;}
+  .drop p{color:var(--muted);font-size:14px;max-width:470px;margin:0 auto 16px;}
   .drop .plate{width:54px;height:54px;margin:0 auto 14px;opacity:.8;}
-  .btn{font-family:'Saira Condensed',sans-serif;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-    font-size:14px;border:none;border-radius:9px;padding:11px 22px;cursor:pointer;transition:transform .12s, filter .15s;}
-  .btn:active{transform:translateY(1px);}
-  .btn.primary{background:var(--clay);color:#1a1208;}
-  .btn.primary:hover{filter:brightness(1.07);}
-  .btn.ghost{background:transparent;color:var(--chalk);border:1px solid var(--line-strong);}
-  .btn.ghost:hover{border-color:var(--chalk);}
-  .intake-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-    padding:0 22px 20px;}
-  .tips{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);line-height:1.7;letter-spacing:.02em;}
+  .intake-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 22px 20px;}
+  .tips{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.75;letter-spacing:.01em;}
   .tips b{color:var(--chalk);font-weight:500;}
-  .hand-toggle{display:flex;gap:6px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
-  .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;}
-  .seg button{background:transparent;color:var(--muted);border:none;padding:6px 12px;font-family:'IBM Plex Mono',monospace;
-    font-size:11px;cursor:pointer;letter-spacing:.08em;}
-  .seg button.on{background:var(--panel-2);color:var(--clay);}
+  .toggles{display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+  .toggle{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
+  @media(max-width:640px){ .toggles{align-items:stretch;width:100%;} .toggle{justify-content:space-between;} }
+
+  .errcard{display:none;margin:0 18px 18px;border:1px solid rgba(226,59,46,.35);background:rgba(226,59,46,.07);border-radius:12px;
+    padding:16px 18px;gap:18px;grid-template-columns:1fr 290px;align-items:center;}
+  .errcard.show{display:grid;}
+  .errcard h4{font-family:var(--cond);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--stitch);margin-bottom:6px;}
+  .errcard p{font-size:14px;color:#f0c9c4;}
+  .errcard .guide{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;}
+  @media(max-width:700px){ .errcard{grid-template-columns:1fr;} }
+  .guide svg{width:100%;height:auto;display:block;}
 
   /* ---------- processing ---------- */
-  .proc{display:none;padding:34px 26px;}
+  .proc{display:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;}
   .proc.show{display:block;}
-  .bar{height:8px;background:var(--panel-2);border-radius:6px;overflow:hidden;margin:16px 0 8px;}
+  .proc-stage{position:relative;max-width:460px;margin:0 auto 16px;aspect-ratio:16/10;background:#0d1014;border-radius:12px;overflow:hidden;border:1px solid var(--line);}
+  .proc-stage video,.proc-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+  .proc-stage .scanlbl{position:absolute;left:10px;top:9px;font-family:var(--mono);font-size:11px;color:var(--chalk);letter-spacing:.1em;
+    background:rgba(20,24,29,.7);border-radius:6px;padding:3px 7px;}
+  .bar{height:8px;background:var(--panel-2);border-radius:6px;overflow:hidden;margin:12px 0 8px;}
   .bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--clay-deep),var(--clay));transition:width .15s;}
-  .proc .lbl{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.08em;display:flex;justify-content:space-between;}
-  .proc video{display:none;}
+  .proc .lbl{font-family:var(--mono);font-size:12.5px;color:var(--muted);letter-spacing:.06em;display:flex;justify-content:space-between;gap:10px;}
+  .proc-actions{display:flex;justify-content:center;margin-top:14px;}
+  #vid{display:block;}
 
   /* ---------- results ---------- */
   .results{display:none;}
   .results.show{display:block;}
-  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start;}
-  @media(max-width:880px){.grid{grid-template-columns:1fr;}}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start;}
+  .grid > *{min-width:0;}
+  @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);}}
+  .stack > * + *{margin-top:18px;}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;}
-  .card h3{font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:14px;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
-  .card h3 .tag{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
-    border:1px solid var(--line-strong);border-radius:5px;padding:2px 6px;letter-spacing:.06em;}
+  .card h3{font-family:var(--cond);font-weight:600;font-size:14.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .card h3 .tag{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line-strong);border-radius:5px;padding:2px 7px;letter-spacing:.04em;text-transform:none;}
 
-  /* composite score header */
-  .scoreboard{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-bottom:18px;
+  /* scoreboard */
+  .scoreboard{display:grid;grid-template-columns:auto 1fr auto;gap:16px 26px;align-items:center;margin-bottom:18px;
     background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px 22px;}
-  .composite{display:flex;align-items:baseline;gap:10px;}
-  .composite .num{font-family:'Saira Condensed',sans-serif;font-weight:900;font-size:74px;line-height:.8;letter-spacing:-.01em;}
-  .composite .den{font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:22px;color:var(--muted);}
-  .composite .cap{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;}
-  .verdict{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk);letter-spacing:.05em;max-width:380px;}
-  .verdict b{color:var(--clay);}
-  .reset-link{margin-left:auto;}
+  .sb-main{display:flex;align-items:center;gap:18px;min-width:0;}
+  .composite{display:flex;align-items:baseline;gap:6px;flex:none;}
+  .composite .num{font-family:var(--cond);font-weight:900;font-size:76px;line-height:.8;}
+  .composite .den{font-family:var(--cond);font-weight:600;font-size:22px;color:var(--muted);}
+  .cap{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;}
+  .verdict{font-size:14px;color:var(--chalk);max-width:300px;margin-top:3px;}
+  .verdict b{color:var(--clay);font-weight:600;}
+  .sb-grades{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;min-width:0;}
+  .grade{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 10px;min-width:0;flex:0 1 128px;}
+  .grade b{font-family:var(--cond);font-weight:900;font-size:32px;line-height:1;width:34px;text-align:center;}
+  .grade span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  .grade em{font-style:normal;font-family:var(--mono);font-size:13px;color:var(--chalk);}
+  .sb-actions{display:flex;flex-direction:column;gap:8px;}
+  .sb-foot{grid-column:1/-1;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;
+    font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .cchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;border:1px solid var(--line-strong);letter-spacing:.06em;}
+  .cchip b{color:var(--chalk);font-weight:600;}
+  .cchip.good{border-color:rgba(111,168,90,.45);background:rgba(111,168,90,.10);}
+  .cchip.warn{border-color:rgba(232,184,75,.45);background:rgba(232,184,75,.10);}
+  .cchip.bad{border-color:rgba(226,59,46,.45);background:rgba(226,59,46,.10);}
+  .sb-note{flex-basis:100%;color:#e9dcbc;line-height:1.6;}
+  .sb-note:empty{display:none;}
+  @media(max-width:980px){
+    .scoreboard{grid-template-columns:1fr;}
+    .sb-grades{justify-content:flex-start;}
+    .sb-actions{flex-direction:row;}
+    .sb-actions .btn{flex:1;}
+  }
+  @media(max-width:480px){ .grade{min-width:0;flex:1;padding:8px;} .grade b{font-size:26px;width:24px;} .composite .num{font-size:64px;} }
 
-  /* 3D viewer */
-  .viewer{position:relative;background:radial-gradient(120% 100% at 50% 0%, #1e252d, #11151a);
-    border-radius:10px;overflow:hidden;aspect-ratio:4/3;min-height:300px;}
+  /* viewer */
+  .viewer{position:relative;background:radial-gradient(120% 100% at 50% 0%, #1e252d, #11151a);border-radius:10px;overflow:hidden;aspect-ratio:4/3;}
+  @media(min-width:700px){ .viewer{min-height:280px;} .cmp-viewer{min-height:260px;} }
   #three{position:absolute;inset:0;width:100%;height:100%;}
-  .vhud{position:absolute;top:10px;left:12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
-    letter-spacing:.06em;pointer-events:none;line-height:1.6;}
+  .vhud{position:absolute;top:10px;left:12px;font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.05em;pointer-events:none;line-height:1.6;z-index:2;}
   .vhud b{color:var(--chalk);}
   .vhud .ct{color:var(--stitch);}
+  .vtoggle{position:absolute;top:10px;right:12px;z-index:3;background:rgba(20,24,29,.78);}
+  .film{position:absolute;inset:0;display:none;background:#0d1014;}
+  .film.show{display:block;}
+  .film video,.film canvas{position:absolute;inset:0;width:100%;height:100%;}
+  .film video{object-fit:contain;}
+  .film-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .film-empty.show{display:flex;}
   .vcontrols{display:flex;align-items:center;gap:12px;margin-top:12px;}
-  .play{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel-2);
-    color:var(--chalk);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .play{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel-2);color:var(--chalk);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
   .play:hover{border-color:var(--clay);color:var(--clay);}
-  .scrub{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:4px;background:var(--panel-2);outline:none;}
-  .scrub::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--clay);cursor:pointer;border:2px solid var(--slate);}
-  .scrub::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--clay);cursor:pointer;border:2px solid var(--slate);}
-  .frameno{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);min-width:96px;text-align:right;}
+  .scrub{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:6px;border-radius:4px;background:var(--panel-2);outline:none;}
+  .scrub::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--clay);cursor:pointer;border:2px solid var(--slate);}
+  .scrub::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--clay);cursor:pointer;border:2px solid var(--slate);}
+  .scrub:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(224,122,62,.45);}
+  .frameno{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:80px;text-align:right;}
+  .phases{position:relative;height:44px;margin:2px 92px 0 52px;}
+  .phases button{position:absolute;top:0;transform:translateX(-50%);background:none;border:none;cursor:pointer;font-family:var(--mono);
+    font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;padding:7px 3px 0;white-space:nowrap;}
+  .phases button.lo{top:21px;}
+  .phases button::before{content:'';position:absolute;top:0;left:50%;width:1px;height:6px;background:currentColor;}
+  .phases button.lo::before{top:-21px;height:27px;opacity:.5;}
+  .phases button:hover{color:var(--chalk);}
+  .phases button.ct{color:var(--stitch);}
+  .phases button.tick{width:12px;height:14px;padding:0;}
+  .contactctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .contactctl b{color:var(--stitch);}
+  .contactctl .btns{display:flex;gap:6px;}
 
-  /* kinematic sequence chart */
+  /* chart */
   #kchart{width:100%;display:block;border-radius:8px;background:#10141a;}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);}
+  .legend{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:12px;font-family:var(--mono);font-size:11.5px;color:var(--muted);}
   .legend span{display:inline-flex;align-items:center;gap:6px;}
   .legend i{width:11px;height:3px;border-radius:2px;display:inline-block;}
 
-  /* metric rows */
-  .metrics{display:flex;flex-direction:column;gap:12px;}
-  .metric{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;
-    padding-bottom:12px;border-bottom:1px solid var(--line);}
-  .metric:last-child{border-bottom:none;padding-bottom:0;}
-  .metric .mname{font-size:13.5px;font-weight:500;}
-  .metric .mname small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);
-    font-weight:400;letter-spacing:.02em;margin-top:2px;text-transform:none;}
-  .metric .mval{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--chalk);text-align:right;white-space:nowrap;}
+  /* metric groups */
+  .mgroup + .mgroup{margin-top:20px;}
+  .mg-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid var(--line-strong);}
+  .mg-letter{font-family:var(--cond);font-weight:900;font-size:20px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(0,0,0,.25);border:1px solid var(--line);}
+  .mg-name{font-family:var(--cond);font-weight:600;font-size:15.5px;letter-spacing:.1em;text-transform:uppercase;}
+  .mg-score{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .metric{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);}
+  .metric:last-child{border-bottom:none;}
+  .metric .mname{font-size:14px;font-weight:500;}
+  .metric .mname small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px;}
+  .metric .mval{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap;}
   .metric .mval b{font-size:15px;}
-  .pill{grid-column:1/-1;height:6px;background:var(--panel-2);border-radius:4px;overflow:hidden;margin-top:2px;}
+  .est{display:inline-block;font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px dashed var(--line-strong);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px;cursor:help;}
+  .pill{grid-column:1/-1;height:6px;background:var(--panel-2);border-radius:4px;overflow:hidden;margin-top:2px;position:relative;}
   .pill > i{display:block;height:100%;width:0;border-radius:4px;transition:width .5s ease;}
+  .pill.est > i{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.22) 0 4px,transparent 4px 8px)!important;}
 
   /* drills */
   .drill{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--panel-2);}
   .drill:last-child{margin-bottom:0;}
-  .drill .dh{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
-  .drill .dh .badge{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;
-    padding:2px 7px;border-radius:5px;background:rgba(226,59,46,.15);color:var(--stitch);}
-  .drill .dh .badge.ok{background:rgba(111,168,90,.15);color:var(--grass);}
-  .drill .dh h4{font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:17px;letter-spacing:.02em;}
-  .drill p{font-size:13px;color:#cfd4da;}
-  .drill p + p{margin-top:5px;color:var(--muted);font-size:12.5px;}
-  .ai-row{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap;}
-  .ai-note{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);letter-spacing:.03em;}
+  .drill .dh{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;flex-direction:column;}
+  .badge{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:5px;background:rgba(226,59,46,.15);color:#f08a80;}
+  .badge.ok{background:rgba(111,168,90,.15);color:var(--grass);}
+  .drill h4{font-family:var(--cond);font-weight:600;font-size:18px;letter-spacing:.02em;}
+  .drill p{font-size:13.5px;color:#cfd4da;}
+  .drill p + p{margin-top:6px;color:var(--muted);font-size:13px;}
+  .ai-row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+  .ai-note{font-family:var(--mono);font-size:11.5px;color:var(--muted);}
 
-  .empty{padding:30px;text-align:center;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.8;}
-  .empty b{color:var(--chalk);}
-
-  .foot{margin-top:30px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);
-    letter-spacing:.04em;line-height:1.8;border-top:1px solid var(--line);padding-top:16px;}
-  .foot b{color:var(--chalk);}
-  .stack > * + *{margin-top:18px;}
-  .err-box{display:none;background:rgba(226,59,46,.08);border:1px solid rgba(226,59,46,.3);border-radius:10px;
-    padding:16px;margin-top:16px;font-size:13px;color:#f0c9c4;}
-  .syncbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;}
-  .syncbar .roster{display:flex;align-items:center;gap:8px;}
-  .syncbar label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;}
-  .syncbar select{background:var(--panel-2);color:var(--chalk);border:1px solid var(--line-strong);border-radius:8px;
-    padding:7px 10px;font-family:'Inter',sans-serif;font-size:13px;min-width:150px;}
-  .mini{background:var(--panel-2);color:var(--chalk);border:1px solid var(--line-strong);border-radius:7px;
-    padding:6px 11px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;cursor:pointer;}
-  .mini:hover:not(:disabled){border-color:var(--clay);color:var(--clay);}
-  .mini:disabled{opacity:.4;cursor:not-allowed;}
-  .syncright{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-  .syncstate{display:inline-flex;align-items:center;gap:7px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.08em;}
-  .cloudbanner{display:none;background:rgba(232,184,75,.10);border:1px solid rgba(232,184,75,.30);border-radius:10px;
-    padding:11px 14px;margin-bottom:14px;font-size:12.5px;color:#f0e3c4;font-family:'IBM Plex Mono',monospace;line-height:1.6;}
-  .cloudbanner.show{display:block;}
-  .cloudbanner b{color:var(--amber);}
-  .aiSetup{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);
-    border-radius:10px;padding:12px 14px;margin-bottom:14px;}
-  .aiSetup.show{display:flex;}
-  .aiSetup label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
-  .aiSetup input{flex:1;min-width:220px;background:var(--panel-2);color:var(--chalk);border:1px solid var(--line-strong);
-    border-radius:8px;padding:8px 11px;font-family:'IBM Plex Mono',monospace;font-size:12px;}
-  .hist-card{display:none;margin-top:18px;}
-  .hist-card.show{display:block;}
+  /* history + compare */
+  .hist-card,.cmp-card{display:none;margin-top:18px;}
+  .hist-card.show,.cmp-card.show{display:block;}
   #trend{width:100%;display:block;background:#10141a;border-radius:8px;margin-bottom:12px;}
   .histlist{display:flex;flex-direction:column;gap:8px;}
   .hrow{display:flex;align-items:center;gap:12px;padding:9px 11px;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;}
-  .hrow .hscore{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:24px;min-width:38px;text-align:center;}
-  .hrow .hmeta{flex:1;font-size:13px;min-width:0;}
-  .hrow .hmeta b{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk);font-weight:500;}
-  .hrow .hmeta small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .qband{display:none;align-items:center;gap:10px;flex-wrap:wrap;border-radius:10px;padding:10px 14px;margin-bottom:16px;
-    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.03em;}
-  .qband.show{display:flex;}
-  .qband.good{background:rgba(111,168,90,.10);border:1px solid rgba(111,168,90,.28);color:#cfe6c2;}
-  .qband.warn{background:rgba(232,184,75,.10);border:1px solid rgba(232,184,75,.30);color:#f0e3c4;}
-  .qband.bad{background:rgba(226,59,46,.10);border:1px solid rgba(226,59,46,.30);color:#f0c9c4;}
-  .qband .qchip{display:inline-flex;align-items:center;gap:6px;}
-  .qband b{color:var(--chalk);}
-  .contactctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap;
-    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.04em;}
-  .contactctl span b{color:var(--stitch);}
-  .cmp-card{display:none;margin-top:18px;}
-  .cmp-card.show{display:block;}
+  .hrow.cur{border-color:var(--clay);}
+  .hscore{font-family:var(--cond);font-weight:800;font-size:25px;min-width:38px;text-align:center;}
+  .hmeta{flex:1;font-size:13px;min-width:0;}
+  .hmeta b{font-family:var(--mono);font-size:12px;font-weight:500;}
+  .hmeta small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .empty{padding:26px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:12.5px;line-height:1.8;}
+  .empty b{color:var(--chalk);}
   .cmp-pick{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;}
-  .cmp-pick label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;gap:8px;}
-  .cmp-pick select{background:var(--panel-2);color:var(--chalk);border:1px solid var(--line-strong);border-radius:8px;padding:7px 10px;font-family:'Inter',sans-serif;font-size:13px;}
-  .cmp-viewer{position:relative;background:radial-gradient(120% 100% at 50% 0%, #1e252d, #11151a);border-radius:10px;overflow:hidden;aspect-ratio:16/10;min-height:300px;}
+  .cmp-pick label{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;gap:8px;}
+  select{background:var(--panel-2);color:var(--chalk);border:1px solid var(--line-strong);border-radius:8px;padding:7px 10px;font-family:'Inter',sans-serif;font-size:13.5px;}
+  .cmp-viewer{position:relative;background:radial-gradient(120% 100% at 50% 0%, #1e252d, #11151a);border-radius:10px;overflow:hidden;aspect-ratio:16/10;}
   #cmpThree{position:absolute;inset:0;width:100%;height:100%;}
-  .cmp-legend{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);}
+  .cmp-legend{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:11.5px;color:var(--muted);}
   .cmp-legend span{display:inline-flex;align-items:center;gap:7px;}
   .cmp-legend i{width:14px;height:4px;border-radius:2px;}
   .cmp-legend b{color:var(--chalk);font-weight:500;}
   .cmp-delta{margin-top:14px;display:flex;flex-direction:column;gap:7px;}
-  .drow{display:grid;grid-template-columns:1.4fr .8fr .8fr .9fr;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;background:var(--panel-2);font-size:12.5px;}
-  .drow.head{background:transparent;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;padding-bottom:2px;}
+  .drow{display:grid;grid-template-columns:1.4fr .8fr .8fr .7fr;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;background:var(--panel-2);font-size:13px;}
+  .drow.head{background:transparent;color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding-bottom:2px;}
   .drow .dn{font-weight:500;}
-  .drow .dv{font-family:'IBM Plex Mono',monospace;text-align:center;}
-  .drow .dd{font-family:'IBM Plex Mono',monospace;font-weight:600;text-align:right;}
+  .drow .dv{font-family:var(--mono);text-align:center;}
+  .drow .dd{font-family:var(--mono);font-weight:600;text-align:right;}
 
-  /* ---------- v3: fixes + film / phases ---------- */
-  .err-box.show{display:block;}
-  .toggles{display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
-  .proc video{display:block;width:100%;max-width:380px;max-height:230px;margin:16px auto 4px;border-radius:10px;background:#0d1014;object-fit:contain;}
-  .proc-actions{display:flex;justify-content:center;margin-top:12px;}
-  .film{position:absolute;inset:0;display:none;background:#0d1014;}
-  .film.show{display:block;}
-  .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
-  .film canvas{position:absolute;inset:0;width:100%;height:100%;}
-  .film-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;
-    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);line-height:1.7;}
-  .film-empty.show{display:flex;}
-  .vhud{z-index:2;}
-  .vtoggle{position:absolute;top:10px;right:12px;z-index:3;background:rgba(20,24,29,.78);}
-  .seg button:disabled{opacity:.35;cursor:not-allowed;}
-  .phases{position:relative;height:42px;margin:2px 108px 0 52px;}
-  .phases button{position:absolute;top:0;transform:translateX(-50%);background:none;border:none;cursor:pointer;
-    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;
-    padding:7px 3px 0;white-space:nowrap;}
-  .phases button.lo{top:20px;}
-  .phases button::before{content:'';position:absolute;top:0;left:50%;width:1px;height:6px;background:currentColor;}
-  .phases button.lo::before{top:-20px;height:26px;opacity:.5;}
-  .phases button:hover{color:var(--chalk);}
-  .phases button.ct{color:var(--stitch);}
-  .phases button.tick{width:12px;height:12px;padding:0;}
-  .contactctl .btns{display:flex;gap:6px;}
+  .foot{margin-top:30px;font-family:var(--mono);font-size:11.5px;color:var(--muted);line-height:1.8;border-top:1px solid var(--line);padding-top:16px;}
+  .foot b{color:var(--chalk);}
+
+  /* ---------- sheets + toast ---------- */
+  .sheet-root{position:fixed;inset:0;z-index:50;display:none;}
+  .sheet-root.show{display:block;}
+  .sheet-backdrop{position:absolute;inset:0;background:rgba(8,10,13,.62);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:fade .18s ease;}
+  .sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;
+    background:var(--panel);border:1px solid var(--line-strong);border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .18s ease;}
+  .sheet-grip{display:none;width:40px;height:4px;border-radius:2px;background:var(--line-strong);margin:0 auto 12px;}
+  .sheet h3{font-family:var(--cond);font-weight:700;font-size:21px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;}
+  .sheet-body p{font-size:14px;color:#cfd4da;}
+  .sheet-body p + p{margin-top:8px;}
+  .sheet-body .guide{margin-top:12px;background:rgba(0,0,0,.2);border-radius:10px;padding:8px;}
+  .field{display:flex;flex-direction:column;gap:6px;margin-top:14px;}
+  .field > label{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
+  .field input{background:var(--panel-2);color:var(--chalk);border:1px solid var(--line-strong);border-radius:9px;padding:11px 12px;font-size:16px;font-family:'Inter',sans-serif;width:100%;}
+  .field input:focus{border-color:var(--clay);outline:none;}
+  .field .hint{font-family:var(--mono);font-size:11.5px;color:var(--muted);}
+  .field .bad{color:#f08a80;}
+  .sheet-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap;}
+  .pickrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+  @keyframes rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  @media(max-width:640px){
+    .sheet{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:88%;border-radius:18px 18px 0 0;
+      padding:12px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .22s ease;}
+    .sheet-grip{display:block;}
+    .sheet-actions .btn{flex:1;}
+  }
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);opacity:0;
+    background:var(--panel-2);border:1px solid var(--line-strong);color:var(--chalk);padding:10px 16px;border-radius:10px;font-size:13.5px;
+    z-index:60;transition:opacity .2s, transform .2s;pointer-events:none;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.4);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.bad{border-color:rgba(226,59,46,.5);}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} }
 </style>
 </head>
 <body>
@@ -265,7 +329,7 @@
 
   <header>
     <div class="brand">
-      <div class="mark">
+      <div class="mark" aria-hidden="true">
         <svg viewBox="0 0 100 100" fill="none">
           <circle cx="50" cy="50" r="46" stroke="var(--clay)" stroke-width="3"/>
           <path d="M30 18 C 44 36, 44 64, 30 82" stroke="var(--stitch)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
@@ -281,102 +345,85 @@
         <div class="sub">Markerless Hitting Biomechanics</div>
       </div>
     </div>
-    <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Idle</span></div>
+    <div class="status" role="status"><span class="dot" id="statusDot"></span><span id="statusText">Idle</span></div>
   </header>
 
-  <!-- SYNC / ROSTER -->
-  <div class="syncbar" id="syncbar">
-    <div class="roster">
-      <label>Hitter</label>
-      <select id="hitterSel"><option value="">— none —</option></select>
-      <button class="mini" id="addHitterBtn">+ Add</button>
-    </div>
-    <div class="syncright">
-      <button class="mini" id="histBtn" disabled>History</button>
-      <button class="mini" id="aiSetBtn">AI setup</button>
+  <!-- HITTERS -->
+  <div class="hitterbar">
+    <span class="lbl">Hitter</span>
+    <div class="chips" id="chips"><span class="none">Connecting…</span></div>
+    <div class="hb-right">
+      <button class="mini" id="aiSetBtn" title="AI coaching setup">AI</button>
       <span class="syncstate"><span class="dot" id="syncDot"></span><span id="syncText">Connecting…</span></span>
     </div>
   </div>
   <div class="cloudbanner" id="cloudBanner"></div>
-  <div class="aiSetup" id="aiSetup">
-    <label>Worker URL</label>
-    <input type="url" id="workerInput" placeholder="https://your-worker.workers.dev">
-    <button class="btn primary" id="saveWorkerBtn" style="padding:8px 14px;font-size:12px;">Save</button>
-    <span class="ai-note">Deploy worker.js to Cloudflare, paste its URL here. Stored in your project, never in the page.</span>
-  </div>
 
   <!-- INTAKE -->
   <section class="intake" id="intake">
-    <div class="drop" id="drop">
-      <svg class="plate" viewBox="0 0 60 60" fill="none">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose a swing video">
+      <svg class="plate" viewBox="0 0 60 60" fill="none" aria-hidden="true">
         <path d="M12 8 H48 V30 L30 50 L12 30 Z" stroke="var(--chalk)" stroke-width="2" opacity="0.7"/>
       </svg>
       <h2>Drop a swing clip</h2>
-      <p>One swing, side-on (third-base or first-base view), full body in frame. 2–4 seconds is ideal. Everything runs on your device — the video never leaves the browser.</p>
+      <p>One swing, side-on, full body in frame. 2–4 seconds is ideal. Everything runs on your device — the video never leaves the browser.</p>
       <button class="btn primary" id="pickBtn">Choose video</button>
       <input type="file" id="file" accept="video/*" style="display:none">
     </div>
+    <div class="errcard" id="errBox" role="alert">
+      <div><h4 id="errTitle">Couldn’t analyze that clip</h4><p id="errMsg"></p></div>
+      <div class="guide" id="errGuide"></div>
+    </div>
     <div class="intake-foot">
       <div class="tips">
-        <b>BEST RESULTS</b><br>
-        · Camera steady, roughly hip height &nbsp; · Hitter fully in frame, head to feet<br>
-        · Even lighting &nbsp; · Trim to a single cut so contact is captured<br>
-        · Clip <b>plays back</b> in slow motion? Set Clip speed (iPhone 240 fps slo-mo = ⅛×)
+        <b>BEST RESULTS</b> · <button class="linkbtn" id="howBtn">How to film</button><br>
+        · Camera steady at hip height, side-on · Head to feet in frame<br>
+        · Even lighting · Trim to a single swing<br>
+        · Clip <b>plays</b> in slow motion? Set Clip speed (iPhone 240 fps slo-mo = ⅛×)
       </div>
       <div class="toggles">
-        <div class="hand-toggle">
-          Bats
-          <div class="seg" id="handSeg">
-            <button data-h="R" class="on">R</button>
-            <button data-h="L">L</button>
-          </div>
+        <div class="toggle">Bats
+          <div class="seg" id="handSeg"><button data-h="R" class="on">R</button><button data-h="L">L</button></div>
         </div>
-        <div class="hand-toggle">
-          Clip speed
-          <div class="seg" id="speedSeg">
-            <button data-s="1" class="on">Real</button>
-            <button data-s="2">½×</button>
-            <button data-s="4">¼×</button>
-            <button data-s="8">⅛×</button>
-          </div>
+        <div class="toggle">Clip speed
+          <div class="seg" id="speedSeg"><button data-s="1" class="on">Real</button><button data-s="2">½×</button><button data-s="4">¼×</button><button data-s="8">⅛×</button></div>
         </div>
       </div>
     </div>
-    <div class="err-box" id="errBox"></div>
   </section>
 
   <!-- PROCESSING -->
-  <section class="proc" id="proc">
+  <section class="proc" id="proc" aria-live="polite">
+    <div class="proc-stage">
+      <video id="vid" playsinline muted preload="auto"></video>
+      <canvas id="procCv"></canvas>
+      <span class="scanlbl" id="procFps">TRACKING</span>
+    </div>
     <div class="lbl"><span id="procStage">Loading pose engine…</span><span id="procPct">0%</span></div>
     <div class="bar"><i id="procBar"></i></div>
     <div class="lbl"><span id="procDetail">&nbsp;</span><span></span></div>
-    <video id="vid" playsinline muted preload="auto"></video>
-    <div class="proc-actions"><button class="btn ghost" id="cancelBtn" style="font-size:12px;padding:8px 16px;">Cancel</button></div>
+    <div class="proc-actions"><button class="btn ghost sm" id="cancelBtn">Cancel</button></div>
   </section>
 
   <!-- RESULTS -->
   <section class="results" id="results">
     <div class="scoreboard">
-      <div class="composite">
-        <span class="num" id="compNum">—</span><span class="den">/100</span>
+      <div class="sb-main">
+        <div class="composite"><span class="num" id="compNum">—</span><span class="den">/100</span></div>
+        <div><div class="cap">Swing Index</div><div class="verdict" id="verdict"></div></div>
       </div>
-      <div>
-        <div class="cap">Swing Index</div>
-        <div class="verdict" id="verdict"></div>
-      </div>
-      <div class="reset-link" style="display:flex;gap:8px;">
-        <button class="btn primary" id="saveSwingBtn" disabled>Pick a hitter to save</button>
+      <div class="sb-grades" id="grades"></div>
+      <div class="sb-actions">
+        <button class="btn primary" id="saveSwingBtn">Save swing</button>
         <button class="btn ghost" id="resetBtn">New swing</button>
       </div>
+      <div class="sb-foot" id="sbFoot"></div>
     </div>
 
-    <div class="qband" id="qband"></div>
-
     <div class="grid">
-      <!-- left column -->
       <div class="stack">
         <div class="card">
-          <h3>3D Reconstruction <span class="tag" id="poseTag">33-pt pose</span></h3>
+          <h3>Swing replay <span class="tag" id="poseTag">33-pt pose</span></h3>
           <div class="viewer">
             <div id="three"></div>
             <div class="film" id="film">
@@ -385,14 +432,11 @@
               <div class="film-empty" id="filmEmpty"></div>
             </div>
             <div class="vhud" id="vhud"></div>
-            <div class="seg vtoggle" id="viewSeg">
-              <button data-v="3d" class="on">3D</button>
-              <button data-v="film">Film</button>
-            </div>
+            <div class="seg vtoggle" id="viewSeg"><button data-v="film">Film</button><button data-v="3d" class="on">3D</button></div>
           </div>
           <div class="vcontrols">
             <button class="play" id="playBtn" aria-label="Play">▶</button>
-            <input type="range" class="scrub" id="scrub" min="0" max="100" value="0">
+            <input type="range" class="scrub" id="scrub" min="0" max="100" value="0" aria-label="Frame">
             <span class="frameno" id="frameno">—</span>
           </div>
           <div class="phases" id="phaseTicks"></div>
@@ -400,77 +444,71 @@
             <span id="contactLbl">Est. contact: frame —</span>
             <span class="btns">
               <button class="mini" id="autoContactBtn" style="display:none">Auto</button>
-              <button class="mini" id="setContactBtn">Set contact = current frame</button>
+              <button class="mini" id="setContactBtn">Set contact here</button>
             </span>
           </div>
         </div>
 
         <div class="card">
-          <h3>Kinematic Sequence <span class="tag">proximal → distal</span></h3>
-          <canvas id="kchart" width="640" height="280"></canvas>
+          <h3>Kinematic sequence <span class="tag" id="ttcTag">launch → contact —</span></h3>
+          <canvas id="kchart" height="280"></canvas>
           <div class="legend">
             <span><i style="background:var(--clay)"></i>Pelvis</span>
             <span><i style="background:var(--sky)"></i>Torso</span>
             <span><i style="background:var(--amber)"></i>Lead arm (proxy)</span>
             <span><i style="background:var(--grass)"></i>Hands</span>
             <span><i style="background:var(--stitch)"></i>Contact</span>
-            <span><i style="background:var(--muted)"></i>Phases</span>
           </div>
         </div>
       </div>
 
-      <!-- right column -->
       <div class="stack">
         <div class="card">
-          <h3>Scored Dimensions</h3>
-          <div class="metrics" id="metrics"></div>
+          <h3>Scored dimensions</h3>
+          <div id="metrics"></div>
         </div>
-
         <div class="card">
-          <h3>Prescribed Drills <span class="tag" id="drillSrc">rule-based</span></h3>
+          <h3>Prescribed drills <span class="tag" id="drillSrc">rule-based</span></h3>
           <div id="drills"></div>
-          <div class="ai-row">
-            <button class="btn ghost" id="aiBtn" style="font-size:12px;padding:8px 14px;">Generate AI coaching</button>
-            <span class="ai-note" id="aiNote">Optional — wire your API proxy in the source to enable.</span>
-          </div>
+          <div class="ai-row" id="aiRow"></div>
         </div>
       </div>
     </div>
-
-    <div class="card hist-card" id="histCard">
-      <h3>Swing History <span class="tag" id="histName">—</span>
-        <button class="mini" id="compareBtn" style="margin-left:auto">Compare A/B</button>
-      </h3>
-      <canvas id="trend" height="90"></canvas>
-      <div class="histlist" id="histList"></div>
-    </div>
-
-    <div class="card cmp-card" id="cmpCard">
-      <h3>Before / After <button class="mini" id="cmpClose" style="margin-left:auto">Close</button></h3>
-      <div class="cmp-pick">
-        <label>A <select id="cmpA"></select></label>
-        <label>B <select id="cmpB"></select></label>
-      </div>
-      <div class="cmp-viewer"><div id="cmpThree"></div>
-        <div class="cmp-legend"><span><i style="background:var(--clay)"></i><b id="cmpAname">A</b></span><span><i style="background:var(--sky)"></i><b id="cmpBname">B</b></span></div>
-      </div>
-      <div class="vcontrols">
-        <span class="frameno" id="cmpPhaseLbl" style="min-width:120px;text-align:left">contact-aligned</span>
-        <input type="range" class="scrub" id="cmpScrub" min="0" max="100" value="50">
-      </div>
-      <div class="cmp-delta" id="cmpDelta"></div>
-    </div>
-
-    <div class="foot" id="foot"></div>
   </section>
 
+  <!-- HISTORY (visible whenever a hitter is selected) -->
+  <div class="card hist-card" id="histCard">
+    <h3>Swing history <span class="tag" id="histName">—</span>
+      <button class="mini" id="compareBtn">Compare A/B</button></h3>
+    <canvas id="trend" height="90"></canvas>
+    <div class="histlist" id="histList"></div>
+  </div>
+
+  <div class="card cmp-card" id="cmpCard">
+    <h3>Before / after <button class="mini" id="cmpClose" style="margin-left:auto">Close</button></h3>
+    <div class="cmp-pick">
+      <label>A <select id="cmpA"></select></label>
+      <label>B <select id="cmpB"></select></label>
+    </div>
+    <div class="cmp-viewer"><div id="cmpThree"></div>
+      <div class="cmp-legend"><span><i style="background:var(--clay)"></i><b id="cmpAname">A</b></span><span><i style="background:var(--sky)"></i><b id="cmpBname">B</b></span></div>
+    </div>
+    <div class="vcontrols">
+      <span class="frameno" id="cmpPhaseLbl" style="min-width:150px;text-align:left">◉ contact</span>
+      <input type="range" class="scrub" id="cmpScrub" min="0" max="100" value="50" aria-label="Time from contact">
+    </div>
+    <div class="cmp-delta" id="cmpDelta"></div>
+  </div>
+
   <div class="foot">
-    <b>SwingLab POC.</b> Pose estimation: MediaPipe BlazePose (full) running entirely in-browser. Metrics derived from 3D world landmarks. Scoring thresholds are heuristic ranges from general hitting biomechanics — calibrate against a labeled dataset before treating any score as validated. Not a substitute for a qualified hitting instructor.<br>
-    <b>Privacy.</b> Your video is processed on your device and never uploaded. Only the skeleton data and scores are saved, to your own Firebase project, under an anonymous ID on your device. Get a parent/guardian's permission before recording a minor.
+    <b>SwingLab.</b> Pose estimation: MediaPipe BlazePose running entirely in your browser. Rotation metrics marked <span class="est" style="cursor:default">± est</span> come from depth, the least precise axis of single-camera tracking. Scoring thresholds are heuristic ranges from general hitting biomechanics — not a validated assessment and not a substitute for a qualified hitting instructor.<br>
+    <b>Privacy.</b> Video is processed on your device and never uploaded. Only skeleton data and scores are saved, to your own Firebase project, under an anonymous ID tied to this browser. Get a parent/guardian’s permission before recording a minor.
   </div>
 </div>
 
-<!-- ===================== ENGINE ===================== -->
+<div class="sheet-root" id="sheetRoot"></div>
+<div class="toast" id="toast" role="status"></div>
+
 <script type="importmap">
 {
   "imports": {
@@ -479,14 +517,13 @@
   }
 }
 </script>
-
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, query, orderBy, limit, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBjH3eyxtVIW3XJyu3fGzBhxnxKgP2MBRo",
@@ -503,25 +540,26 @@ let hitters=[], currentHitterId=null;
 let lastRawFrames=null;     // unfiltered tracked frames for the current analysis (what gets saved)
 let manualContact=null;     // frame index pinned by the coach, or null for auto
 let clipMeta=null;          // {fps, slow, stride, effFps, aspect, fileDur}
-let curAspect=16/9;         // video width/height for 2D (image-space) metrics
+let curAspect=16/9;
 let videoURL=null;          // blob URL kept alive during the session for Film view
 let filmHasVideo=false;
 let cancelRequested=false;
 let tsClock=0;              // MediaPipe VIDEO mode needs ever-increasing timestamps for the landmarker's whole life
 let view='3d';
+let loadedSwingId=null;     // history row currently shown in results
 
 async function initCloud(){
   try{
     fbApp=initializeApp(firebaseConfig);
     auth=getAuth(fbApp); db=getFirestore(fbApp);
-    await signInAnonymously(auth);
     onAuthStateChanged(auth, async u=>{
       if(!u) return;
       uid=u.uid; cloudOK=true; setSync('on','Synced');
-      await loadSettings(); await loadRoster();
+      await loadSettings(); await loadRoster(); await migrateLegacy();
     });
+    await signInAnonymously(auth);
   }catch(e){
-    cloudOK=false; setSync('off','Offline'); console.warn('Cloud disabled:',e);
+    cloudOK=false; setSync('off','Offline'); renderChips(); console.warn('Cloud disabled:',e);
     const s=String((e&&e.code)||'')+String(e);
     if(/configuration-not-found|admin-restricted|operation-not-allowed/i.test(s))
       cloudBanner('Swing history is off until you enable <b>Anonymous</b> sign-in: Firebase console → Authentication → Sign-in method → Anonymous → Enable. The analyzer still works without it.');
@@ -538,6 +576,7 @@ const L = {nose:0, Lsho:11, Rsho:12, Lelb:13, Relb:14, Lwr:15, Rwr:16,
 const BONES = [[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[12,14],[14,16],
                [23,25],[25,27],[24,26],[26,28],[0,11],[0,12]];
 const JOINTS = [0,11,12,13,14,15,16,23,24,25,26,27,28];
+const WEIGHTS={seq:1.6,lag:1.0,sep:1.4,pelv:1.0,hand:1.2,head:1.0,block:1.1};
 const PHASES = [['load','Load'],['plant','Plant'],['launch','Launch'],['contact','Contact'],['finish','Finish']];
 
 function v(wlm,i){ const p=wlm&&wlm[i]; return p? {x:p.x, y:p.y, z:p.z||0} : null; }
@@ -782,7 +821,7 @@ function analyze(rawFrames, bats, forcedContact, aspect){
       val:(blockExt>=0?'+':'')+blockExt.toFixed(0)+'°', score:blockScore, color:'grass'},
   ];
 
-  const weights={seq:1.6,lag:1.0,sep:1.4,pelv:1.0,hand:1.2,head:1.0,block:1.1};
+  const weights=WEIGHTS;
   let ws=0,wt=0; dims.forEach(d=>{ws+=d.score*weights[d.key];wt+=weights[d.key];});
   const composite=Math.round(ws/wt);
 
@@ -828,26 +867,98 @@ function unpackFrames(packed){
 }
 /* BIOMECH-END */
 
-let poseLandmarker=null, bats='R', slowFactor=1, frames=[], analysis=null;
+let poseLandmarker=null, bats='R', slowFactor=1, frames=[], analysis=null, analysisSaved=false;
 
-/* ---------- DOM ---------- */
+/* ---------- DOM helpers ---------- */
 const $ = s=>document.querySelector(s);
 const statusDot=$('#statusDot'), statusText=$('#statusText');
 const intake=$('#intake'), proc=$('#proc'), results=$('#results');
-const errBox=$('#errBox');
+const COLOR={clay:'#E07A3E',sky:'#5BA9C8',amber:'#E8B84B',grass:'#6FA85A',stitch:'#E23B2E',muted:'#8F98A5',chalk:'#ECE7DD'};
 
-function setStatus(state,text){
-  statusDot.className='dot'+(state?(' '+state):'');
-  statusText.textContent=text;
+function setStatus(state,text){ statusDot.className='dot'+(state?(' '+state):''); statusText.textContent=text; }
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+let toastTimer=null;
+function toast(msg,kind){
+  const t=$('#toast'); t.textContent=msg; t.className='toast show'+(kind?' '+kind:'');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
 }
-function showErr(html){ errBox.innerHTML='<b>Heads up.</b> '+html; errBox.classList.add('show'); }
-function clearErr(){ errBox.classList.remove('show'); }
+
+/* ---------- sheets (replace prompt / alert / confirm) ---------- */
+let sheetToken=0;
+function sheet({title, html='', actions=[{label:'OK',value:true,primary:true}], onOpen}){
+  return new Promise(resolve=>{
+    const root=$('#sheetRoot'), token=++sheetToken, prevFocus=document.activeElement;
+    root.innerHTML=`<div class="sheet-backdrop"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-grip"></div><h3 id="sheetTitle">${title}</h3>
+        <div class="sheet-body">${html}</div>
+        <div class="sheet-actions">${actions.map((a,i)=>`<button class="btn ${a.primary?'primary':a.danger?'danger':'ghost'}" data-i="${i}">${a.label}</button>`).join('')}</div>
+      </div>`;
+    root.classList.add('show');
+    let closed=false;
+    const close=val=>{
+      if(closed) return; closed=true;
+      document.removeEventListener('keydown',onKey,true);
+      root.classList.remove('show');
+      setTimeout(()=>{ if(token===sheetToken) root.innerHTML=''; },50);
+      try{ prevFocus&&prevFocus.focus&&prevFocus.focus(); }catch(e){}
+      resolve(val);
+    };
+    const runAction=a=>{ if(a.validate){ const v=a.validate(root); if(v===false) return; close(v); } else close(a.value); };
+    const onKey=e=>{
+      if(e.key==='Escape'){ e.preventDefault(); close(null); }
+      else if(e.key==='Enter' && e.target.tagName==='INPUT'){ const p=actions.find(a=>a.primary); if(p){ e.preventDefault(); runAction(p); } }
+    };
+    document.addEventListener('keydown',onKey,true);
+    root.querySelector('.sheet-backdrop').onclick=()=>close(null);
+    root.querySelectorAll('.sheet-actions button').forEach(b=>b.onclick=()=>runAction(actions[+b.dataset.i]));
+    if(onOpen) onOpen(root,close);
+    const first=root.querySelector('.sheet-body input')||root.querySelector('.sheet-actions .btn.primary')||root.querySelector('.sheet-actions .btn');
+    setTimeout(()=>first&&first.focus(),30);
+  });
+}
+const alertSheet=(title,msg)=>sheet({title,html:`<p>${msg}</p>`});
+const confirmSheet=(title,msg,okLabel='Delete')=>sheet({title,html:`<p>${msg}</p>`,
+  actions:[{label:'Cancel',value:false},{label:okLabel,value:true,danger:true}]});
+
+/* ---------- how-to-film diagram (error card + sheet) ---------- */
+const FILM_GUIDE=`<svg viewBox="0 0 300 160" fill="none" role="img" aria-label="Camera on a tripod at hip height, side-on to the hitter, 10 to 15 feet away, with the whole body in frame">
+  <text x="10" y="16" fill="#8F98A5" font-family="IBM Plex Mono,monospace" font-size="9" letter-spacing="1">SIDE-ON · HIP HEIGHT · STEADY</text>
+  <line x1="8" y1="128" x2="292" y2="128" stroke="rgba(236,231,221,.22)"/>
+  <g stroke="#E07A3E" stroke-width="1.6" stroke-linecap="round">
+    <line x1="50" y1="92" x2="36" y2="128"/><line x1="50" y1="92" x2="64" y2="128"/><line x1="50" y1="92" x2="50" y2="128"/>
+  </g>
+  <rect x="35" y="76" width="30" height="17" rx="3" fill="#222a32" stroke="#E07A3E" stroke-width="1.6"/>
+  <circle cx="69" cy="84.5" r="5" fill="#14181d" stroke="#E07A3E" stroke-width="1.6"/>
+  <line x1="76" y1="84.5" x2="206" y2="84.5" stroke="#E07A3E" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="96" y="78" fill="#E07A3E" font-family="IBM Plex Mono,monospace" font-size="8.5">HIP HEIGHT</text>
+  <rect x="208" y="24" width="68" height="108" rx="4" stroke="#6FA85A" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="242" y="152" fill="#6FA85A" font-family="IBM Plex Mono,monospace" font-size="8.5" text-anchor="middle">HEAD → FEET</text>
+  <g stroke="#ECE7DD" stroke-width="2.2" stroke-linecap="round" fill="none">
+    <circle cx="240" cy="40" r="7"/>
+    <line x1="240" y1="47" x2="242" y2="86"/>
+    <line x1="242" y1="86" x2="228" y2="126"/><line x1="242" y1="86" x2="256" y2="126"/>
+    <path d="M241 58 L224 62 L230 52"/>
+    <line x1="230" y1="52" x2="214" y2="28" stroke="#E8B84B"/>
+  </g>
+  <path d="M232 128 l8 -4 h10 l8 4" stroke="rgba(236,231,221,.5)" stroke-width="1.2"/>
+  <g stroke="#8F98A5" stroke-width="1"><line x1="50" y1="141" x2="240" y2="141"/><line x1="50" y1="137" x2="50" y2="145"/><line x1="240" y1="137" x2="240" y2="145"/></g>
+  <text x="145" y="155" fill="#8F98A5" font-family="IBM Plex Mono,monospace" font-size="8.5" text-anchor="middle">10–15 FT</text>
+</svg>`;
+$('#errGuide').innerHTML=FILM_GUIDE;
+function showErr(title,msg){ $('#errTitle').textContent=title; $('#errMsg').innerHTML=msg; $('#errBox').classList.add('show'); }
+function clearErr(){ $('#errBox').classList.remove('show'); }
+$('#howBtn').addEventListener('click',()=>sheet({title:'How to film a swing',html:
+  `<p>Put the camera on a tripod (or a steady fence post) at the hitter’s hip height, square to their side — third-base view for a righty, first-base for a lefty.</p>
+   <p>Stand back 10–15 ft so the whole body stays in frame through the finish. Slow-motion (120–240 fps) gives the sharpest timing.</p>
+   <div class="guide">${FILM_GUIDE}</div>`}));
 
 /* ---------- toggles ---------- */
 function setBats(h, reanalyze){
   bats=h;
   [...$('#handSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.h===h));
-  if(reanalyze && analysis && lastRawFrames && analysis.bats!==h) rerun();
+  if(reanalyze && analysis && lastRawFrames && analysis.bats!==h){ analysisSaved=false; rerun(); }
 }
 $('#handSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setBats(b.dataset.h,true); });
 $('#speedSeg').addEventListener('click',e=>{
@@ -858,14 +969,15 @@ $('#speedSeg').addEventListener('click',e=>{
 
 /* ---------- file intake ---------- */
 const drop=$('#drop'), fileInput=$('#file');
-$('#pickBtn').addEventListener('click',()=>fileInput.click());
-drop.addEventListener('click',e=>{ if(e.target.id!=='pickBtn') fileInput.click(); });
+$('#pickBtn').addEventListener('click',e=>{ e.stopPropagation(); fileInput.click(); });
+drop.addEventListener('click',()=>fileInput.click());
+drop.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); } });
 fileInput.addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) handleFile(f); });
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
 drop.addEventListener('drop',e=>{
   const f=e.dataTransfer.files[0]; if(!f) return;
-  if(!(f.type&&f.type.startsWith('video')) && !/\.(mov|mp4|m4v|webm)$/i.test(f.name)){ showErr('That file isn’t a video. Drop an .mp4 or .mov swing clip.'); return; }
+  if(!(f.type&&f.type.startsWith('video')) && !/\.(mov|mp4|m4v|webm)$/i.test(f.name)){ showErr('Not a video','Drop an .mp4 or .mov swing clip.'); return; }
   handleFile(f);
 });
 $('#resetBtn').addEventListener('click',reset);
@@ -880,10 +992,10 @@ function releaseVideo(){
 
 function reset(){
   results.classList.remove('show'); proc.classList.remove('show'); intake.style.display='';
-  frames=[]; analysis=null; lastRawFrames=null; manualContact=null; clipMeta=null;
-  stopPlayback(); stop3DLoop(); closeCompare(); setView('3d'); releaseVideo();
-  setStatus('','Idle'); clearErr();
-  $('#histCard').classList.remove('show'); updateSaveBtn();
+  frames=[]; analysis=null; lastRawFrames=null; manualContact=null; clipMeta=null; loadedSwingId=null; analysisSaved=false;
+  stopPlayback(); stop3DLoop(); closeCompare(); releaseVideo();
+  setStatus('','Idle'); clearErr(); markHistoryRow();
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
 /* ---------- engine load ---------- */
@@ -905,7 +1017,6 @@ async function ensureEngine(){
 }
 
 /* ---------- frame-rate detection ---------- */
-// Plays the clip at ¼ speed for a moment and reads real frame timestamps from requestVideoFrameCallback.
 function detectFps(vid){
   return new Promise(resolve=>{
     if(!('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return resolve(null);
@@ -917,8 +1028,7 @@ function detectFps(vid){
       if(d.length<3) return resolve(null);
       const fps=1/Math.min(...d);
       const common=[24,25,30,48,50,60,90,100,120,180,240,480,960];
-      const snap=common.find(c=>Math.abs(c-fps)/c<0.08);
-      resolve(snap||Math.round(fps));
+      resolve(common.find(c=>Math.abs(c-fps)/c<0.08)||Math.round(fps));
     };
     const cb=(now,meta)=>{ if(done) return; stamps.push(meta.mediaTime); if(stamps.length>=14) finish(); else vid.requestVideoFrameCallback(cb); };
     vid.muted=true; vid.playbackRate=0.25;
@@ -928,18 +1038,35 @@ function detectFps(vid){
   });
 }
 
+/* ---------- live skeleton on the processing preview ---------- */
+function letterbox(cw,ch,asp){ const s=Math.min(cw/asp,ch); const dw=s*asp, dh=s; return {dw,dh,ox:(cw-dw)/2,oy:(ch-dh)/2}; }
+function drawProcOverlay(lm){
+  const cv=$('#procCv'), v=$('#vid'); const cw=cv.clientWidth, ch=cv.clientHeight; if(!cw||!ch) return;
+  const dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(cw*dpr)){ cv.width=Math.round(cw*dpr); cv.height=Math.round(ch*dpr); }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
+  if(!lm) return;
+  const {dw,dh,ox,oy}=letterbox(cw,ch,(v.videoWidth&&v.videoHeight)?v.videoWidth/v.videoHeight:16/9);
+  const P=i=>({x:ox+lm[i].x*dw,y:oy+lm[i].y*dh});
+  ctx.strokeStyle=COLOR.clay; ctx.lineWidth=2.5; ctx.lineCap='round';
+  BONES.forEach(([a,b])=>{ const p=P(a),q=P(b); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); });
+  ctx.fillStyle=COLOR.chalk; JOINTS.forEach(i=>{ const p=P(i); ctx.beginPath(); ctx.arc(p.x,p.y,2.6,0,7); ctx.fill(); });
+}
+
 /* ---------- main pipeline ---------- */
 async function handleFile(file){
   clearErr(); cancelRequested=false;
   intake.style.display='none'; results.classList.remove('show');
   stopPlayback(); closeCompare();
-  proc.classList.add('show');
+  proc.classList.add('show'); drawProcOverlay(null);
+  proc.scrollIntoView({behavior:'smooth',block:'start'});
   const bar=$('#procBar'), pct=$('#procPct'), stage=$('#procStage'), detail=$('#procDetail');
   const setProg=(p,s,d)=>{bar.style.width=(p*100).toFixed(0)+'%';pct.textContent=Math.round(p*100)+'%';
     if(s)stage.textContent=s; if(d!==undefined)detail.textContent=d;};
 
   try{
     setProg(0.02,'Loading pose engine…','First run downloads ~10 MB model — cached after.');
+    $('#procFps').textContent='LOADING';
     await ensureEngine();
 
     releaseVideo();
@@ -948,10 +1075,10 @@ async function handleFile(file){
     vid.src=videoURL;
     await new Promise((res,rej)=>{
       vid.onloadedmetadata=()=>res();
-      vid.onerror=()=>rej(new Error('This browser could not decode that video. iPhone HEVC clips may not play in Chrome on Windows/Android — re-export as H.264 (“Most Compatible”) and try again.'));
+      vid.onerror=()=>rej(Object.assign(new Error('decode'),{kind:'decode'}));
     });
     const dur=vid.duration;
-    if(!isFinite(dur)||dur<=0) throw new Error('Video has no readable duration. Try re-exporting the clip.');
+    if(!isFinite(dur)||dur<=0) throw Object.assign(new Error('Video has no readable duration. Try re-exporting the clip.'),{kind:'decode'});
 
     setProg(0.04,'Reading frame rate…','');
     const fps=(await detectFps(vid))||30;
@@ -961,14 +1088,15 @@ async function handleFile(file){
     const slow=slowFactor;
     curAspect=(vid.videoWidth&&vid.videoHeight)?vid.videoWidth/vid.videoHeight:16/9;
     clipMeta={fps, slow, stride, effFps:fps*slow/stride, aspect:curAspect, fileDur:dur};
+    $('#procFps').textContent=`${fps} FPS${slow>1?' · SLO-MO 1/'+slow:''}`;
 
-    setProg(0.08,'Tracking body…',`${fps} fps clip · ${Math.ceil(totalF/stride)} frames to track`);
+    setProg(0.08,'Tracking body…',`${Math.ceil(totalF/stride)} frames to track`);
     frames=[];
     const base=tsClock+1000;
     let n=0;
     for(let k=0;k<totalF;k+=stride){
       if(cancelRequested) throw new Error('__cancel');
-      const ft=Math.min((k+0.5)/fps, Math.max(0,dur-0.001));   // land mid-frame: no duplicate frames
+      const ft=Math.min((k+0.5)/fps, Math.max(0,dur-0.001));
       await seekTo(vid,ft);
       let ts=base+Math.round(ft*1000);
       if(ts<=tsClock) ts=tsClock+1;
@@ -978,6 +1106,7 @@ async function handleFile(file){
       const lm = r&&r.landmarks&&r.landmarks[0]?r.landmarks[0]:null;
       const wlm= r&&r.worldLandmarks&&r.worldLandmarks[0]?r.worldLandmarks[0]:null;
       frames.push({t:ft/slow, ft, lm, wlm});
+      drawProcOverlay(lm);
       n++;
       setProg(0.08+0.8*(k/totalF), undefined, `Frame ${n} · ${Math.round(ft/slow*1000)} ms`);
     }
@@ -985,32 +1114,36 @@ async function handleFile(file){
     const valid=frames.filter(f=>f.wlm);
     if(valid.length<8){
       proc.classList.remove('show'); intake.style.display=''; releaseVideo();
-      showErr('I could only track the body in '+valid.length+' frame(s). Make sure the full body is in frame, side-on, with even lighting — then try again.');
+      showErr('Couldn’t track the body',`The hitter was only found in ${valid.length} frame(s). Film side-on with the whole body in frame and even light, like this:`);
       setStatus('err','No track'); return;
     }
 
     setProg(0.92,'Computing biomechanics…','Kinematic sequence · separation · stability.');
-    manualContact=null;
+    manualContact=null; loadedSwingId=null; analysisSaved=false;
     lastRawFrames=valid;
     analysis=analyze(lastRawFrames, bats, null, curAspect);
 
     $('#filmVid').src=videoURL; filmHasVideo=true;
     setProg(1,'Done','');
     proc.classList.remove('show'); results.classList.add('show');
-    renderResults(analysis);              // after the section is visible, so canvases measure correctly
+    renderResults(analysis);
+    setView(analysis.has2D?'film':'3d');
     setFrame(analysis.phases.load.i);
     setStatus('live','Analysis ready');
-    if(currentHitterId) loadHistory();    // keep the hitter's history visible after "New swing"
+    markHistoryRow();
+    window.scrollTo({top:results.offsetTop-12,behavior:'smooth'});
 
   }catch(err){
     proc.classList.remove('show'); intake.style.display='';
-    if(err&&err.message==='__cancel'){ releaseVideo(); setStatus('','Idle'); return; }
-    console.error(err);
     releaseVideo();
-    let msg=(err&&err.message)||String(err);
-    if(/fetch|network|Failed to|wasm|model/i.test(msg))
-      msg='Could not load the pose engine. This needs to run over https (e.g. GitHub Pages) so the browser can fetch the model — it will not load from a file:// path or a restricted sandbox.';
-    showErr(msg);
+    if(err&&err.message==='__cancel'){ setStatus('','Idle'); return; }
+    console.error(err);
+    const msg=(err&&err.message)||String(err);
+    if(err&&err.kind==='decode')
+      showErr('This video won’t play here', msg!=='decode'?escapeHtml(msg):'The browser couldn’t decode that file. iPhone HEVC clips may not play in Chrome on Windows/Android — re-export as H.264 (“Most Compatible”) and try again.');
+    else if(/fetch|network|Failed to|wasm|model/i.test(msg))
+      showErr('Pose engine didn’t load','SwingLab needs to run over https (e.g. GitHub Pages) with an internet connection the first time, so the browser can download the pose model. It won’t load from a file:// path.');
+    else showErr('Something went wrong', escapeHtml(msg));
     setStatus('err','Error');
   }
 }
@@ -1019,7 +1152,7 @@ function seekTo(video,t){
   return new Promise(res=>{
     let fin=false;
     const done=()=>{ if(fin)return; fin=true; video.removeEventListener('seeked',done); clearTimeout(to); res(); };
-    const to=setTimeout(done,2000);     // Safari occasionally drops 'seeked'
+    const to=setTimeout(done,2000);
     video.addEventListener('seeked',done);
     try{ video.currentTime=t; }catch(e){ done(); }
   });
@@ -1034,42 +1167,48 @@ function rerun(){
 }
 
 /* ===================== RENDER ===================== */
-const COLOR={clay:'#E07A3E',sky:'#5BA9C8',amber:'#E8B84B',grass:'#6FA85A',stitch:'#E23B2E',muted:'#8A93A0',chalk:'#ECE7DD'};
+const GROUPS=[{label:'Sequence',keys:['seq','lag']},{label:'Power',keys:['sep','pelv','hand']},{label:'Stability',keys:['head','block']}];
+const EST_KEYS=new Set(['seq','lag','sep','pelv']);
+const EST_TIP='Estimated from depth — the least precise axis of single-camera tracking. Watch the trend across swings more than any one number.';
+const letter=s=>s>=90?'A':s>=80?'B':s>=70?'C':s>=60?'D':'F';
+const letterColor=l=>(l==='A'||l==='B')?COLOR.grass:l==='C'?COLOR.amber:COLOR.stitch;
+const scoreColor=s=>s>=78?COLOR.grass:s>=58?COLOR.amber:COLOR.stitch;
+function groupScore(a,g){ let s=0,w=0; g.keys.forEach(k=>{ const d=a.dims.find(x=>x.key===k); s+=d.score*WEIGHTS[k]; w+=WEIGHTS[k]; }); return Math.round(s/w); }
 
 function renderResults(a){
   $('#compNum').textContent=a.composite;
-  $('#compNum').style.color = a.composite>=78?COLOR.grass : a.composite>=58?COLOR.amber : COLOR.stitch;
+  $('#compNum').style.color=scoreColor(a.composite);
   const low=[...a.dims].sort((x,y)=>x.score-y.score)[0];
   const high=[...a.dims].sort((x,y)=>y.score-x.score)[0];
   $('#verdict').innerHTML = a.composite>=78
-    ? `Efficient swing. Strongest piece is <b>${high.name.toLowerCase()}</b>; smallest leak is <b>${low.name.toLowerCase()}</b>.`
+    ? `Efficient swing. Strongest piece: <b>${high.name.toLowerCase()}</b>. Smallest leak: <b>${low.name.toLowerCase()}</b>.`
     : a.composite>=58
     ? `Solid base with room to add. Biggest opportunity: <b>${low.name.toLowerCase()}</b>.`
     : `Energy is leaking out of the chain. Start with <b>${low.name.toLowerCase()}</b>.`;
 
+  $('#grades').innerHTML=GROUPS.map(g=>{ const s=groupScore(a,g), l=letter(s);
+    return `<div class="grade" title="${g.label}: ${s}/100"><b style="color:${letterColor(l)}">${l}</b><div><span>${g.label}</span><em>${s}</em></div></div>`; }).join('');
+
   const mEl=$('#metrics'); mEl.innerHTML='';
-  a.dims.forEach(d=>{
-    const c=COLOR[d.color]||COLOR.clay;
-    const row=document.createElement('div'); row.className='metric';
-    row.innerHTML=`
-      <div class="mname">${d.name}<small>${d.note}</small></div>
-      <div class="mval"><b>${d.val}</b><br><span style="color:${c}">${d.score}</span><span style="color:var(--muted)">/100</span></div>
-      <div class="pill"><i style="background:${c}"></i></div>`;
-    mEl.appendChild(row);
-    requestAnimationFrame(()=>{ row.querySelector('.pill > i').style.width=d.score+'%'; });
+  GROUPS.forEach(g=>{
+    const s=groupScore(a,g), l=letter(s);
+    const grp=document.createElement('div'); grp.className='mgroup';
+    grp.innerHTML=`<div class="mg-head"><span class="mg-letter" style="color:${letterColor(l)}">${l}</span><span class="mg-name">${g.label}</span><span class="mg-score">${s}/100</span></div>`;
+    g.keys.forEach(k=>{
+      const d=a.dims.find(x=>x.key===k), c=COLOR[d.color]||COLOR.clay, est=EST_KEYS.has(k);
+      const row=document.createElement('div'); row.className='metric';
+      row.innerHTML=`<div class="mname">${d.name}${est?`<span class="est" title="${EST_TIP}">± est</span>`:''}<small>${d.note}</small></div>
+        <div class="mval"><b>${d.val}</b><br><span style="color:${c}">${d.score}</span><span style="color:var(--muted)">/100</span></div>
+        <div class="pill${est?' est':''}"><i style="background-color:${c}"></i></div>`;
+      grp.appendChild(row);
+      requestAnimationFrame(()=>{ row.querySelector('.pill > i').style.width=d.score+'%'; });
+    });
+    mEl.appendChild(grp);
   });
 
-  const rise=a.extras.hipRise;
-  $('#foot').innerHTML =
-    `<b>SEQUENCE</b> ${a.extras.sorted.join(' → ')} · `+
-    `<b>TIME TO CONTACT</b> ${Math.round(a.extras.timeToContactMs)} ms · `+
-    `<b>PEAK SEPARATION</b> ${Math.abs(a.extras.peakSep).toFixed(0)}° · `+
-    `<b>FRONT-SIDE RISE</b> ${rise==null?'n/a':rise.toFixed(1)+' cm'} · `+
-    `<b>CAPTURE</b> ${Math.round(a.quality.effFps)} fps · `+
-    `<b>FRAMES TRACKED</b> ${a.F.length}`;
-
-  renderQuality(a);
-  $('#contactLbl').innerHTML = `${manualContact!=null?'Contact (manual)':'Est. contact'}: <b>frame ${a.contactIdx+1}</b> (${Math.round(a.contactT*1000)} ms)`;
+  renderConf(a);
+  $('#ttcTag').textContent=`launch → contact ${Math.round(a.extras.timeToContactMs)} ms`;
+  $('#contactLbl').innerHTML = `${manualContact!=null?'Contact (manual)':'Est. contact'}: <b>frame ${a.contactIdx+1}</b>`;
   $('#autoContactBtn').style.display = manualContact!=null ? '' : 'none';
 
   const filmBtn=$('#viewSeg').querySelector('[data-v="film"]');
@@ -1080,38 +1219,29 @@ function renderResults(a){
   renderPhaseTicks(a);
   drawKChart(a, curIdx);
   renderDrills(a, ruleDrills(a));
+  renderAiRow();
   updateSaveBtn();
-  if($('#histCard').classList.contains('show')&&histSwings.length) drawTrend([...histSwings].reverse());
 }
 
-function renderQuality(a){
-  const q=a.quality, band=$('#qband'); if(!band) return;
-  const msgs=[]; let level='good';
-  const bump=l=>{ if(l==='bad'||(l==='warn'&&level==='good')) level=l; };
+function renderConf(a){
+  const q=a.quality, chips=[], notes=[];
   if(q.conf!=null){
-    const pct=Math.round(q.conf*100);
-    bump(q.conf>=0.7?'good':q.conf>=0.5?'warn':'bad');
-    msgs.push(`<span class="qchip">TRACKING <b>${pct}%</b></span>`);
-  }else{
-    msgs.push('<span class="qchip">TRACKING <b>n/a</b></span>');
-  }
-  msgs.push(`<span class="qchip">CAPTURE <b>${Math.round(q.effFps)} fps</b></span>`);
-  if(q.conf!=null&&q.conf<0.5) msgs.push('Low landmark visibility — frame the full body side-on in even light for trustworthy numbers.');
-  else if(q.conf!=null&&q.conf<0.7) msgs.push('Some joints were hard to see; treat the finer timing numbers as approximate.');
-  if(q.coarse||q.effFps<50){
-    bump('warn');
-    msgs.push(`<span class="qchip">⚠ <b>${q.swingFrames}</b> frames launch → contact</span>`);
-    msgs.push('Timing and speeds need more frames — film at 120–240 fps for sharp kinematics.');
-  }
-  if(clipMeta && analysis===a && clipMeta.slow===1 && clipMeta.fileDur>8){
-    bump('warn');
-    msgs.push('Long clip analyzed at real speed. If it plays in slow motion, set <b>Clip speed</b> and re-run — otherwise every speed reads too low.');
-  }
-  band.className='qband show '+level;
-  band.innerHTML=msgs.join(' ');
+    const lv=q.conf>=0.7?'good':q.conf>=0.5?'warn':'bad';
+    chips.push(`<span class="cchip ${lv}" title="Average landmark visibility on key joints">TRACKING <b>${Math.round(q.conf*100)}%</b></span>`);
+    if(q.conf<0.5) notes.push('Low landmark visibility — frame the full body side-on in even light for trustworthy numbers.');
+    else if(q.conf<0.7) notes.push('Some joints were hard to see; treat the finer timing numbers as approximate.');
+  }else chips.push(`<span class="cchip">TRACKING <b>saved</b></span>`);
+  const fl=q.effFps>=100?'good':q.effFps>=50?'warn':'bad';
+  chips.push(`<span class="cchip ${fl}" title="Effective capture rate after clip speed and sampling">CAPTURE <b>${Math.round(q.effFps)} fps</b></span>`);
+  chips.push(`<span class="cchip ${q.coarse?'bad':'good'}">LAUNCH→CONTACT <b>${q.swingFrames}</b> frames</span>`);
+  if(manualContact!=null) chips.push(`<span class="cchip warn">CONTACT <b>manual</b></span>`);
+  if(q.coarse||q.effFps<50) notes.push('Timing and speeds need more frames — film at 120–240 fps for sharp kinematics.');
+  if(clipMeta && analysis===a && clipMeta.slow===1 && clipMeta.fileDur>8)
+    notes.push('Long clip analyzed at real speed. If it plays in slow motion, set Clip speed and re-run — otherwise every speed reads too low.');
+  $('#sbFoot').innerHTML=chips.join('')+`<span class="sb-note">${notes.join(' ')}</span>`;
 }
 
-/* ---- kinematic sequence chart (zoomed to the swing, x-axis = ms from contact) ---- */
+/* ---- kinematic sequence chart (zoomed to the swing, x = ms from contact) ---- */
 function chartRange(a){
   let lim=a.contactIdx; while(lim>0 && a.contactT-a.times[lim-1]<=0.8) lim--;
   const i0=Math.max(lim,Math.min(a.w0,a.phases.load.i)-1);
@@ -1131,14 +1261,13 @@ function drawKChart(a, cur){
   const t0=a.times[i0], t1=a.times[i1], span=Math.max(t1-t0,1e-3);
   const xOf=t=>padL+((t-t0)/span)*plotW;
 
-  ctx.strokeStyle='rgba(236,231,221,0.07)';ctx.lineWidth=1;ctx.font=`11px 'IBM Plex Mono', monospace`;ctx.fillStyle='rgba(138,147,160,0.8)';
-  for(let g=0;g<=4;g++){ const y=padT+plotH*g/4; ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
-    ctx.fillText((100-g*25)+'%', 6, y+4); }
+  ctx.strokeStyle='rgba(236,231,221,0.07)';ctx.lineWidth=1;ctx.font=`11px 'IBM Plex Mono', monospace`;ctx.fillStyle='rgba(143,152,165,0.9)';
+  for(let g=0;g<=4;g++){ const y=padT+plotH*g/4; ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke(); ctx.fillText((100-g*25)+'%', 6, y+4); }
   ctx.textAlign='center';
-  for(let g=0;g<=4;g++){ const t=t0+span*g/4; ctx.fillText(Math.round((t-a.contactT)*1000)+'ms', xOf(t), H-8); }
+  const ticks=W<420?3:4;
+  for(let g=0;g<=ticks;g++){ const t=t0+span*g/ticks; ctx.fillText(Math.round((t-a.contactT)*1000)+'ms', Math.min(W-padR-16,Math.max(padL+14,xOf(t))), H-8); }
 
-  // phase markers (labels placed in two rows; skipped if they would collide)
-  ctx.font=`10px 'IBM Plex Mono', monospace`;
+  ctx.font=`10.5px 'IBM Plex Mono', monospace`;
   const ph=PHASES.map(([k,lbl])=>({k,lbl,i:a.phases[k].i})).filter(o=>o.i>=i0&&o.i<=i1)
     .map(o=>({...o,x:xOf(a.times[o.i])})).sort((p,q)=>p.x-q.x);
   const ci=ph.findIndex(o=>o.k==='contact'); if(ci>0){ const [c]=ph.splice(ci,1); ph.unshift(c); }
@@ -1150,61 +1279,52 @@ function drawKChart(a, cur){
   });
   placed.forEach(o=>{
     const isC=o.k==='contact';
-    ctx.strokeStyle=isC?COLOR.stitch:'rgba(138,147,160,0.45)'; ctx.lineWidth=isC?1.6:1;
+    ctx.strokeStyle=isC?COLOR.stitch:'rgba(143,152,165,0.45)'; ctx.lineWidth=isC?1.6:1;
     ctx.setLineDash(isC?[5,4]:[2,4]); ctx.beginPath(); ctx.moveTo(o.x,padT); ctx.lineTo(o.x,padT+plotH); ctx.stroke(); ctx.setLineDash([]);
-    if(o.row>=0){ ctx.fillStyle=isC?COLOR.stitch:COLOR.muted; ctx.textAlign='center';
+    if(o.row>=0){ ctx.fillStyle=isC?COLOR.stitch:COLOR.muted;
       ctx.fillText(o.lbl.toUpperCase(), Math.min(W-padR-o.w/2+5,Math.max(padL+o.w/2-5,o.x)), o.row===0?padT-6:padT-19); }
   });
   ctx.textAlign='left';
 
-  const series=[
-    {d:a.series.hipW, c:COLOR.clay, peak:a.peaks.pHip},
-    {d:a.series.shoW, c:COLOR.sky,  peak:a.peaks.pSho},
-    {d:a.series.armW, c:COLOR.amber,peak:a.peaks.pArm},
-    {d:a.series.handSp,c:COLOR.grass,peak:a.peaks.pHand},
-  ];
-  series.forEach(s=>{
+  [{d:a.series.hipW,c:COLOR.clay,peak:a.peaks.pHip},{d:a.series.shoW,c:COLOR.sky,peak:a.peaks.pSho},
+   {d:a.series.armW,c:COLOR.amber,peak:a.peaks.pArm},{d:a.series.handSp,c:COLOR.grass,peak:a.peaks.pHand}].forEach(s=>{
     let mx=1e-6; for(let i=i0;i<=i1;i++) mx=Math.max(mx,s.d[i]);
     ctx.strokeStyle=s.c;ctx.lineWidth=2.4;ctx.beginPath();
     for(let i=i0;i<=i1;i++){ const x=xOf(a.times[i]), y=padT+plotH*(1-s.d[i]/mx); i===i0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
     ctx.stroke();
-    const px=xOf(s.peak.t), py=padT+plotH*(1-s.peak.v/mx);
-    ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(px,py,4,0,7);ctx.fill();
+    ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(xOf(s.peak.t),padT+plotH*(1-s.peak.v/mx),4,0,7);ctx.fill();
   });
-
-  // playhead
   if(Number.isInteger(cur)&&cur>=i0&&cur<=i1){
     const x=xOf(a.times[cur]);
     ctx.strokeStyle='rgba(236,231,221,0.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,padT+plotH);ctx.stroke();
   }
 }
-new ResizeObserver(()=>{ if(analysis) drawKChart(analysis,curIdx); }).observe($('#kchart').parentElement);
+new ResizeObserver(()=>{ if(analysis&&results.classList.contains('show')) drawKChart(analysis,curIdx); }).observe($('#kchart').parentElement);
 
-/* ---- phase labels: greedy two-row placement; labels that can't fit become ticks with a tooltip ---- */
+/* ---- phase ticks under the scrubber (two rows; colliding labels become ticks with a tooltip) ---- */
 function renderPhaseTicks(a){
   const el=$('#phaseTicks'); el.innerHTML='';
   const N=a.F.length, W=el.clientWidth||400;
   const items=PHASES.map(([k,lbl])=>({k,lbl,i:a.phases[k].i}));
   items.forEach(it=>{ it.p=N>1?it.i/(N-1):0; it.x=8+(W-16)*it.p; });
-  // contact gets first claim on the top row
   const order=[...items].sort((x,y)=>x.x-y.x);
   const ci=order.findIndex(o=>o.k==='contact'); if(ci>0){ const [c]=order.splice(ci,1); order.unshift(c); }
   const rows=new Map(), placed=[];
   order.forEach(it=>{
-    let r=-1; for(let q=0;q<2;q++){ if(placed.every(p=>p.r!==q||Math.abs(p.x-it.x)>=58)){ r=q; break; } }
+    let r=-1; for(let q=0;q<2;q++){ if(placed.every(p=>p.r!==q||Math.abs(p.x-it.x)>=60)){ r=q; break; } }
     placed.push({x:it.x,r}); rows.set(it.k,r);
   });
   items.forEach(it=>{
     const r=rows.get(it.k);
     const b=document.createElement('button');
     b.className=(it.k==='contact'?'ct ':'')+(r===1?'lo':'')+(r===-1?' tick':'');
-    b.textContent=r===-1?'':it.lbl; b.title=`${it.lbl} · frame ${it.i+1}`; b.setAttribute('aria-label',it.lbl);
+    b.textContent=r===-1?'':it.lbl; b.title=`${it.lbl} · frame ${it.i+1}`; b.setAttribute('aria-label',`Jump to ${it.lbl}`);
     b.style.left=`calc(8px + (100% - 16px) * ${it.p.toFixed(4)})`;
     b.onclick=()=>{ stopPlayback(); setFrame(it.i); };
     el.appendChild(b);
   });
 }
-new ResizeObserver(()=>{ if(analysis) renderPhaseTicks(analysis); }).observe($('#phaseTicks'));
+new ResizeObserver(()=>{ if(analysis&&results.classList.contains('show')) renderPhaseTicks(analysis); }).observe($('#phaseTicks'));
 
 /* ===================== 3D VIEWER (built once, reused) ===================== */
 let scene,camera,renderer,controls,spheres=[],lines=[],raf3d=null;
@@ -1227,11 +1347,7 @@ function init3D(){
   const grid=new THREE.GridHelper(2.4,12,0xE07A3E,0x2a3138);
   grid.position.y=-1.0; grid.material.opacity=0.25; grid.material.transparent=true;
   scene.add(grid);
-  spheres=JOINTS.map(()=>{
-    const m=new THREE.Mesh(new THREE.SphereGeometry(0.022,16,16),
-      new THREE.MeshStandardMaterial({color:0xECE7DD,roughness:0.5}));
-    scene.add(m);return m;
-  });
+  spheres=JOINTS.map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.022,16,16),new THREE.MeshStandardMaterial({color:0xECE7DD,roughness:0.5})); scene.add(m); return m; });
   lines=BONES.map(()=>{
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
     const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xE07A3E}));scene.add(l);return l;
@@ -1251,7 +1367,7 @@ function setup3D(a){
   scrub.oninput=()=>{ stopPlayback(); setFrame(+scrub.value); };
   $('#playBtn').onclick=togglePlay;
   setFrame(Math.min(curIdx,a.F.length-1));
-  start3DLoop();
+  if(view==='3d') start3DLoop();
 }
 
 function phaseAt(a,i){ const p=PHASES.find(([k])=>a.phases[k].i===i); return p?p[1]:null; }
@@ -1283,22 +1399,20 @@ function setFrame(i){
 function togglePlay(){ playing?stopPlayback():startPlayback(); }
 function startPlayback(){
   const a=analysis; if(!a||a.F.length<2)return;
-  playing=true; $('#playBtn').textContent='❚❚';
+  playing=true; $('#playBtn').textContent='❚❚'; $('#playBtn').setAttribute('aria-label','Pause');
   if(curIdx>=a.F.length-1) curIdx=0;
   const dt=(a.times[1]-a.times[0])*1000||33;
-  playTimer=setInterval(()=>{
-    if(curIdx>=a.F.length-1){ stopPlayback(); return; }
-    setFrame(curIdx+1);
-  }, Math.max(33,dt));       // slow-mo captures replay slowed rather than flashing past
+  playTimer=setInterval(()=>{ if(curIdx>=a.F.length-1){ stopPlayback(); return; } setFrame(curIdx+1); }, Math.max(33,dt));
 }
-function stopPlayback(){ playing=false; $('#playBtn').textContent='▶'; if(playTimer){clearInterval(playTimer);playTimer=null;} }
+function stopPlayback(){ playing=false; $('#playBtn').textContent='▶'; $('#playBtn').setAttribute('aria-label','Play'); if(playTimer){clearInterval(playTimer);playTimer=null;} }
 
-/* ===================== FILM VIEW (video + 2D skeleton) ===================== */
+/* ===================== FILM VIEW ===================== */
 function setView(vw){
   view=vw;
   [...$('#viewSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.v===vw));
   $('#film').classList.toggle('show',vw==='film');
-  if(vw==='film') drawFilm(curIdx);
+  if(vw==='film'){ stop3DLoop(); drawFilm(curIdx); }
+  else if(renderer&&analysis) start3DLoop();
 }
 $('#viewSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&!b.disabled) setView(b.dataset.v); });
 new ResizeObserver(()=>{ if(view==='film') drawFilm(curIdx); }).observe($('#film'));
@@ -1312,21 +1426,17 @@ function drawFilm(i){
   if(cv.height!==Math.round(ch*dpr)) cv.height=Math.round(ch*dpr);
   const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
   fv.style.display=filmHasVideo?'':'none';
-  if(!f.lm){ empty.innerHTML='No 2D tracking for this swing.'; empty.classList.add('show'); return; }
-  empty.classList.toggle('show',!filmHasVideo);
-  if(!filmHasVideo) empty.innerHTML='';
+  if(!f.lm){ empty.textContent='No 2D tracking for this swing.'; empty.classList.add('show'); return; }
+  empty.classList.remove('show');
   if(filmHasVideo && isFinite(f.ft) && Math.abs(fv.currentTime-f.ft)>0.0005){ try{ fv.currentTime=f.ft; }catch(e){} }
-
   const asp=(filmHasVideo&&fv.videoWidth&&fv.videoHeight)?fv.videoWidth/fv.videoHeight:(a.aspect||16/9);
-  const s=Math.min(cw/asp,ch), dw=s*asp, dh=s, ox=(cw-dw)/2, oy=(ch-dh)/2;
+  const {dw,dh,ox,oy}=letterbox(cw,ch,asp);
   if(!filmHasVideo){
     ctx.fillStyle='#151a20'; ctx.fillRect(ox,oy,dw,dh);
     ctx.fillStyle=COLOR.muted; ctx.font=`11px 'IBM Plex Mono', monospace`; ctx.textAlign='center';
-    ctx.fillText('SAVED SWING · SKELETON ONLY (VIDEO IS NEVER STORED)', cw/2, oy+dh-12); ctx.textAlign='left';
+    ctx.fillText('SAVED SWING · SKELETON ONLY', cw/2, oy+dh-12); ctx.textAlign='left';
   }
   const P=(fr,idx)=>({x:ox+fr.lm[idx].x*dw, y:oy+fr.lm[idx].y*dh});
-
-  // hand path: launch → current frame
   const from=a.initIdx, to=Math.min(i,a.phases.finish.i);
   if(to>from){
     ctx.lineWidth=3; ctx.lineCap='round';
@@ -1365,183 +1475,287 @@ const DRILL_LIB={
 function ruleDrills(a){
   const ranked=[...a.dims].sort((x,y)=>x.score-y.score);
   const picks=ranked.filter(d=>d.score<78).slice(0,3);
-  const list = picks.length?picks:[ranked[0]];
-  return list.map(d=>{ const lib=DRILL_LIB[d.key]; return {
-    title:lib.title, why:lib.why, how:lib.how, dim:d.name, score:d.score, ok:d.score>=78
-  };});
+  return (picks.length?picks:[ranked[0]]).map(d=>({...DRILL_LIB[d.key], dim:d.name, score:d.score, ok:d.score>=78}));
 }
 function renderDrills(a, drills){
   const el=$('#drills'); el.innerHTML=''; $('#drillSrc').textContent='rule-based';
   drills.forEach(d=>{
     const node=document.createElement('div');node.className='drill';
-    node.innerHTML=`<div class="dh"><span class="badge ${d.ok?'ok':''}">${d.dim} · ${d.score}</span><h4>${d.title}</h4></div>
-      <p>${d.why}</p><p>${d.how}</p>`;
+    node.innerHTML=`<div class="dh"><span class="badge ${d.ok?'ok':''}">${d.dim} · ${d.score}</span><h4>${d.title}</h4></div><p>${d.why}</p><p>${d.how}</p>`;
     el.appendChild(node);
   });
 }
 
-/* ---- optional AI coaching ---- */
-$('#aiBtn').addEventListener('click', async ()=>{
-  if(!analysis)return;
+/* ---- AI coaching (through your Cloudflare Worker) ---- */
+function renderAiRow(){
+  const row=$('#aiRow');
+  if(settings.workerUrl){
+    row.innerHTML=`<button class="btn ghost sm" id="aiBtn">Generate AI coaching</button><span class="ai-note" id="aiNote">Uses your tracked metrics only — no video.</span>`;
+    $('#aiBtn').onclick=aiCoach;
+  }else{
+    row.innerHTML=`<button class="linkbtn" id="aiSetupLink">Add AI coaching</button><span class="ai-note">Optional · needs your Cloudflare Worker</span>`;
+    $('#aiSetupLink').onclick=aiSetupSheet;
+  }
+}
+async function aiCoach(){
+  if(!analysis) return;
   const note=$('#aiNote'), btn=$('#aiBtn');
-  const payload={ composite:analysis.composite, dimensions:analysis.dims.map(d=>({name:d.name,value:d.val,score:d.score})),
-    sequence:analysis.extras.sorted.join(' -> '), separation:Math.abs(analysis.extras.peakSep).toFixed(0)+'deg',
-    timeToContactMs:Math.round(analysis.extras.timeToContactMs), captureFps:Math.round(analysis.quality.effFps) };
-  const url=settings.workerUrl;
-  if(!url){ note.textContent='No Worker URL yet — click “AI setup” above and paste your Cloudflare Worker URL.'; return; }
+  const payload={ composite:analysis.composite, bats:analysis.bats,
+    dimensions:analysis.dims.map(d=>({name:d.name,value:d.val,score:d.score})),
+    sequence:analysis.extras.sorted.join(' -> '), separationDeg:Math.round(Math.abs(analysis.extras.peakSep)),
+    timeToContactMs:Math.round(analysis.extras.timeToContactMs), captureFps:Math.round(analysis.quality.effFps),
+    trackingConfidence:analysis.quality.conf!=null?+analysis.quality.conf.toFixed(2):null };
   btn.disabled=true; note.textContent='Asking Claude…';
   try{
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({metrics:payload})});
-    if(!r.ok) throw new Error('Worker returned '+r.status);
-    const data=await r.json();
+    let token=null;
+    try{ token=auth&&auth.currentUser?await auth.currentUser.getIdToken():null; }catch(e){}
+    const r=await fetch(settings.workerUrl,{method:'POST',
+      headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{})},
+      body:JSON.stringify({metrics:payload})});
+    let data={}; try{ data=await r.json(); }catch(e){}
+    if(!r.ok){
+      const why = r.status===401?'sign-in token rejected — check FIREBASE_PROJECT_ID on the Worker'
+        : r.status===403?'this site isn’t in the Worker’s ALLOWED_ORIGINS'
+        : r.status===429?'daily AI limit reached — try tomorrow'
+        : (data.error||'Worker returned '+r.status);
+      throw new Error(why);
+    }
     const text=data.text||data.content?.[0]?.text||'(no response)';
-    $('#drillSrc').textContent='AI-written';
-    const el=$('#drills'); const node=document.createElement('div');node.className='drill';
-    node.innerHTML=`<div class="dh"><span class="badge ok">Claude</span><h4>Coaching notes</h4></div><p style="white-space:pre-wrap;color:#dfe3e8">${text.replace(/</g,'&lt;')}</p>`;
-    el.prepend(node); note.textContent='Generated from your tracked metrics.';
-  }catch(e){ note.textContent='AI request failed ('+(e.message||'network')+') — check the Worker URL and CORS.'; }
+    $('#drillSrc').textContent='AI + rule-based';
+    const node=document.createElement('div');node.className='drill';
+    node.innerHTML=`<div class="dh"><span class="badge ok">Claude</span><h4>Coaching notes</h4></div><p style="white-space:pre-wrap;color:#dfe3e8">${escapeHtml(text)}</p>`;
+    $('#drills').prepend(node); note.textContent='Generated from your tracked metrics.';
+  }catch(e){ note.textContent='AI request failed: '+(e.message||'network error'); }
   finally{ btn.disabled=false; }
-});
-
-/* ===================== CLOUD: roster · save · history · settings ===================== */
-const syncDot=$('#syncDot'), syncText=$('#syncText'), hitterSel=$('#hitterSel');
-let histSwings=[];
-function setSync(state,text){
-  if(!syncDot)return;
-  syncDot.className='dot'+(state==='on'?' live':state==='work'?' work':state==='off'?' err':'');
-  syncText.textContent=text;
 }
+async function aiSetupSheet(){
+  const v=await sheet({title:'AI coaching setup',
+    html:`<p>Paste the URL of your SwingLab Cloudflare Worker. Your Anthropic key stays on the Worker — the page only sends swing metrics, signed with this browser’s Firebase sign-in.</p>
+      <div class="field"><label for="wUrl">Worker URL</label>
+        <input id="wUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://swinglab-coach.yourname.workers.dev" value="${escapeHtml(settings.workerUrl||'')}">
+        <span class="hint" id="wHint">Leave empty to turn AI coaching off.</span></div>`,
+    actions:[{label:'Cancel',value:null},{label:'Save',primary:true,validate:root=>{
+      const u=root.querySelector('#wUrl').value.trim();
+      if(u && !/^https:\/\/[^\s]+$/i.test(u)){ const h=root.querySelector('#wHint'); h.textContent='Must start with https://'; h.classList.add('bad'); return false; }
+      return {url:u}; }}]});
+  if(!v) return;
+  settings.workerUrl=v.url;
+  if(cloudOK){ try{ await setDoc(doc(db,'users',uid,'meta','settings'),{workerUrl:v.url},{merge:true}); }catch(e){ toast('Couldn’t sync the setting — kept for this session','bad'); } }
+  renderAiRow(); toast(v.url?'AI coaching is on':'AI coaching turned off');
+}
+$('#aiSetBtn').addEventListener('click',aiSetupSheet);
+
+/* ===================== CLOUD ===================== */
+// Layout: users/{uid}/hitters/{hid}                      — name, bats
+//         users/{uid}/hitters/{hid}/swings/{sid}         — light summary (history list, trend)
+//         users/{uid}/hitters/{hid}/replays/{sid}        — skeleton frames, fetched only when loading/comparing
+const syncDot=$('#syncDot'), syncText=$('#syncText');
+let histSwings=[];
+const replayCache=new Map();
+const hitterCol=()=>collection(db,'users',uid,'hitters');
+const swingCol=hid=>collection(db,'users',uid,'hitters',hid,'swings');
+const replayCol=hid=>collection(db,'users',uid,'hitters',hid,'replays');
+const replayRef=(hid,sid)=>doc(db,'users',uid,'hitters',hid,'replays',sid);
+
+function setSync(state,text){ syncDot.className='dot'+(state==='on'?' live':state==='work'?' work':state==='off'?' err':''); syncText.textContent=text; }
 function cloudBanner(html){ const b=$('#cloudBanner'); b.innerHTML=html; b.classList.add('show'); }
-function escapeHtml(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 async function loadSettings(){
-  try{
-    const s=await getDoc(doc(db,'users',uid,'meta','settings'));
-    if(s.exists()) settings={...settings, ...s.data()};
-    $('#workerInput').value=settings.workerUrl||'';
-    $('#aiNote').textContent = settings.workerUrl ? 'AI coaching ready — routes through your Worker.' : 'Click “AI setup” to add your Worker URL.';
-  }catch(e){ console.warn(e); }
-}
-async function saveWorkerUrl(){
-  const val=$('#workerInput').value.trim();
-  settings.workerUrl=val;
-  if(cloudOK){ try{ await setDoc(doc(db,'users',uid,'meta','settings'),{workerUrl:val},{merge:true}); }catch(e){} }
-  $('#aiSetup').classList.remove('show');
-  $('#aiNote').textContent = val ? 'AI coaching ready — routes through your Worker.' : 'No Worker URL set.';
+  try{ const s=await getDoc(doc(db,'users',uid,'meta','settings')); if(s.exists()) settings={...settings,...s.data()}; }catch(e){ console.warn(e); }
+  if(analysis) renderAiRow();
 }
 
+/* ---- roster ---- */
 async function loadRoster(){
   if(!cloudOK) return;
   try{
-    const snap=await getDocs(query(collection(db,'users',uid,'hitters'),orderBy('name')));
+    const snap=await getDocs(query(hitterCol(),orderBy('name')));
     hitters=snap.docs.map(d=>({id:d.id,...d.data()}));
-    hitterSel.innerHTML='<option value="">— none —</option>'+
-      hitters.map(h=>`<option value="${h.id}">${escapeHtml(h.name)} (${h.bats})</option>`).join('');
-    if(currentHitterId) hitterSel.value=currentHitterId;
-  }catch(e){ console.warn(e); }
+  }catch(e){ console.warn(e); toast('Couldn’t load hitters — check Firestore rules','bad'); }
+  renderChips();
 }
-async function addHitter(){
-  if(!cloudOK){ cloudBanner('Connect first — enable Anonymous sign-in to add hitters.'); return; }
-  const name=prompt('Hitter name?'); if(!name) return;
-  const b=prompt('Bats? R or L','R'); const bb=(b&&b.toUpperCase().startsWith('L'))?'L':'R';
-  try{
-    const ref=await addDoc(collection(db,'users',uid,'hitters'),{name:name.trim(),bats:bb,createdAt:serverTimestamp()});
-    currentHitterId=ref.id; await loadRoster(); hitterSel.value=ref.id; onHitterChange();
-  }catch(e){ alert('Could not add hitter. Check Anonymous auth + Firestore rules.'); }
+function renderChips(){
+  const el=$('#chips');
+  if(!cloudOK){ el.innerHTML='<span class="none">Offline — history off</span>'; return; }
+  el.innerHTML=hitters.map(h=>`<button class="chip ${h.id===currentHitterId?'on':''}" data-id="${h.id}" aria-pressed="${h.id===currentHitterId}">${escapeHtml(h.name)} <small>${h.bats}</small></button>`).join('')
+    +`<button class="chip add" id="addChip">+ Hitter</button>`;
+  el.querySelectorAll('.chip[data-id]').forEach(b=>b.onclick=()=>{ b.dataset.id===currentHitterId ? hitterOptions() : selectHitter(b.dataset.id); });
+  $('#addChip').onclick=addHitterFlow;
 }
-function onHitterChange(){
-  currentHitterId=hitterSel.value||null;
+function selectHitter(id){
+  currentHitterId=id||null;
   const h=hitters.find(x=>x.id===currentHitterId);
-  if(h) setBats(h.bats, true);       // re-runs the current analysis if handedness changed
-  $('#histBtn').disabled=!currentHitterId;
-  updateSaveBtn();
-  if(currentHitterId) loadHistory(); else $('#histCard').classList.remove('show');
+  if(h) setBats(h.bats,true);
+  renderChips(); updateSaveBtn(); closeCompare();
+  if(currentHitterId) loadHistory(); else { $('#histCard').classList.remove('show'); histSwings=[]; }
+}
+function hitterForm(name='',b='R'){
+  return `<div class="field"><label for="hName">Name</label><input id="hName" maxlength="40" autocomplete="off" value="${escapeHtml(name)}"><span class="hint" id="hHint"></span></div>
+    <div class="field"><label>Bats</label><div class="seg" id="hBats"><button data-h="R" class="${b==='R'?'on':''}">Right</button><button data-h="L" class="${b==='L'?'on':''}">Left</button></div></div>`;
+}
+function wireHitterForm(root){
+  root.querySelector('#hBats').onclick=e=>{ const t=e.target.closest('button'); if(!t) return; [...root.querySelectorAll('#hBats button')].forEach(x=>x.classList.toggle('on',x===t)); };
+}
+function readHitterForm(root){
+  const name=root.querySelector('#hName').value.trim();
+  if(!name){ const h=root.querySelector('#hHint'); h.textContent='Enter a name'; h.classList.add('bad'); return false; }
+  return {name, bats:root.querySelector('#hBats .on').dataset.h};
+}
+async function addHitterFlow(){
+  if(!cloudOK){ cloudBanner('Connect first — enable Anonymous sign-in to add hitters.'); return null; }
+  const v=await sheet({title:'New hitter',html:hitterForm('',bats),onOpen:wireHitterForm,
+    actions:[{label:'Cancel',value:null},{label:'Add hitter',primary:true,validate:readHitterForm}]});
+  if(!v) return null;
+  try{
+    const ref=await addDoc(hitterCol(),{name:v.name,bats:v.bats,createdAt:serverTimestamp()});
+    await loadRoster(); selectHitter(ref.id); toast(`${v.name} added`);
+    return ref.id;
+  }catch(e){ console.warn(e); alertSheet('Couldn’t add hitter','Check that Anonymous sign-in is enabled and your Firestore rules allow writes under <b>users/{uid}</b>.'); return null; }
+}
+async function hitterOptions(){
+  const h=hitters.find(x=>x.id===currentHitterId); if(!h) return;
+  const act=await sheet({title:escapeHtml(h.name),html:`<p>Bats ${h.bats==='R'?'right':'left'} · ${histSwings.length} saved swing${histSwings.length===1?'':'s'}.</p>`,
+    actions:[{label:'Delete',value:'del',danger:true},{label:'Edit',value:'edit'},{label:'Deselect',value:'none'},{label:'Close',value:null,primary:true}]});
+  if(act==='none') selectHitter(null);
+  else if(act==='edit'){
+    const v=await sheet({title:'Edit hitter',html:hitterForm(h.name,h.bats),onOpen:wireHitterForm,
+      actions:[{label:'Cancel',value:null},{label:'Save',primary:true,validate:readHitterForm}]});
+    if(!v) return;
+    try{ await setDoc(doc(db,'users',uid,'hitters',h.id),{name:v.name,bats:v.bats},{merge:true}); await loadRoster(); selectHitter(h.id); toast('Saved'); }
+    catch(e){ toast('Couldn’t save changes','bad'); }
+  }else if(act==='del'){
+    const ok=await confirmSheet(`Delete ${escapeHtml(h.name)}?`,`This removes the hitter and all ${histSwings.length} saved swing${histSwings.length===1?'':'s'}. It can’t be undone.`);
+    if(!ok) return;
+    try{
+      const refs=[];
+      (await getDocs(swingCol(h.id))).docs.forEach(d=>refs.push(d.ref));
+      (await getDocs(replayCol(h.id))).docs.forEach(d=>refs.push(d.ref));
+      refs.push(doc(db,'users',uid,'hitters',h.id));
+      for(let i=0;i<refs.length;i+=450){ const b=writeBatch(db); refs.slice(i,i+450).forEach(r=>b.delete(r)); await b.commit(); }
+      selectHitter(null); await loadRoster(); toast(`${h.name} deleted`);
+    }catch(e){ console.warn(e); toast('Delete failed','bad'); }
+  }
+}
+async function pickHitterForSave(){
+  if(!hitters.length) return addHitterFlow();
+  const v=await sheet({title:'Save to which hitter?',
+    html:`<div class="pickrow">${hitters.map(h=>`<button class="chip" data-id="${h.id}">${escapeHtml(h.name)} <small>${h.bats}</small></button>`).join('')}</div>`,
+    onOpen:(root,close)=>root.querySelectorAll('.pickrow .chip').forEach(b=>b.onclick=()=>close({id:b.dataset.id})),
+    actions:[{label:'Cancel',value:null},{label:'+ New hitter',value:{add:true}}]});
+  if(!v) return null;
+  if(v.add) return addHitterFlow();
+  selectHitter(v.id); return v.id;
 }
 function updateSaveBtn(){
   const btn=$('#saveSwingBtn'); if(!btn) return;
   const h=hitters.find(x=>x.id===currentHitterId);
-  if(!currentHitterId){ btn.disabled=true; btn.textContent='Pick a hitter to save'; return; }
+  if(analysisSaved){ btn.disabled=true; btn.textContent='Saved ✓'; return; }
   btn.disabled=!(cloudOK&&analysis&&lastRawFrames);
-  btn.textContent='Save to '+(h?h.name:'hitter');
+  btn.textContent=h?`Save to ${h.name}`:'Save swing';
 }
 
+/* ---- save / history ---- */
 async function saveSwing(){
-  if(!cloudOK||!currentHitterId||!analysis||!lastRawFrames) return;
-  const btn=$('#saveSwingBtn'); const old=btn.textContent; btn.disabled=true; btn.textContent='Saving…';
+  if(!cloudOK){ toast('Offline — enable Anonymous sign-in to save','bad'); return; }
+  if(!analysis||!lastRawFrames) return;
+  if(!currentHitterId){ const id=await pickHitterForSave(); if(!id) return; }
+  const hid=currentHitterId, h=hitters.find(x=>x.id===hid);
+  const btn=$('#saveSwingBtn'); btn.disabled=true; btn.textContent='Saving…';
   try{
-    const rec={
-      v:3, hitterId:currentHitterId, bats:analysis.bats, composite:analysis.composite,
-      dims:analysis.dims.map(d=>({name:d.name,val:d.val,score:d.score})),
+    const summary={
+      v:4, bats:analysis.bats, composite:analysis.composite,
+      grades:Object.fromEntries(GROUPS.map(g=>[g.label.toLowerCase(),groupScore(analysis,g)])),
+      dims:analysis.dims.map(d=>({key:d.key,name:d.name,val:d.val,score:d.score})),
       sequence:analysis.extras.sorted.join(' → '),
       quality:{ conf:analysis.quality.conf!=null?+analysis.quality.conf.toFixed(2):null,
-                swingFrames:analysis.quality.swingFrames, coarse:analysis.quality.coarse,
-                effFps:Math.round(analysis.quality.effFps) },
-      extras:{ timeToContactMs:Math.round(analysis.extras.timeToContactMs),
-               peakSep:+Math.abs(analysis.extras.peakSep).toFixed(0),
-               headDrift:+analysis.extras.headDrift.toFixed(1) },
-      replay:{ frames:packFrames(lastRawFrames), contactIdx:analysis.contactIdx, manual:manualContact!=null,
-               aspect:+(analysis.aspect||16/9).toFixed(4),
-               fps:clipMeta?clipMeta.fps:null, slow:clipMeta?clipMeta.slow:null },
-      createdAt:serverTimestamp()
+                swingFrames:analysis.quality.swingFrames, coarse:analysis.quality.coarse, effFps:Math.round(analysis.quality.effFps) },
+      extras:{ timeToContactMs:Math.round(analysis.extras.timeToContactMs), peakSep:+Math.abs(analysis.extras.peakSep).toFixed(0), headDrift:+analysis.extras.headDrift.toFixed(1) },
+      hasReplay:true, createdAt:serverTimestamp()
     };
-    await addDoc(collection(db,'users',uid,'swings'),rec);
-    btn.textContent='Saved ✓'; setTimeout(()=>updateSaveBtn(),1400);
+    const replay={ frames:packFrames(lastRawFrames), contactIdx:analysis.contactIdx, manual:manualContact!=null,
+      aspect:+(analysis.aspect||16/9).toFixed(4), fps:clipMeta?clipMeta.fps:null, slow:clipMeta?clipMeta.slow:null };
+    const sref=doc(swingCol(hid));
+    const batch=writeBatch(db);
+    batch.set(sref,summary); batch.set(replayRef(hid,sref.id),replay);
+    await batch.commit();
+    replayCache.set(sref.id,replay);
+    analysisSaved=true; loadedSwingId=sref.id; updateSaveBtn();
+    toast(`Saved to ${h?h.name:'hitter'}`);
     loadHistory();
-  }catch(e){ console.warn(e); alert('Save failed: '+(e.message||e)); btn.textContent=old; btn.disabled=false; }
+  }catch(e){ console.warn(e); updateSaveBtn(); alertSheet('Save failed',escapeHtml(e.message||String(e))); }
 }
+$('#saveSwingBtn').addEventListener('click',saveSwing);
 
 const tsMs=s=>s.createdAt&&s.createdAt.toMillis?s.createdAt.toMillis():Date.now();
 async function loadHistory(){
   if(!cloudOK||!currentHitterId) return;
-  const card=$('#histCard'), list=$('#histList');
-  const h=hitters.find(x=>x.id===currentHitterId);
+  const hid=currentHitterId, card=$('#histCard'), list=$('#histList');
+  const h=hitters.find(x=>x.id===hid);
   $('#histName').textContent=h?h.name:'—';
+  card.classList.add('show');
   try{
-    // equality filter only → served by Firestore's automatic index (no composite index needed); sort client-side
-    const snap=await getDocs(query(collection(db,'users',uid,'swings'),where('hitterId','==',currentHitterId)));
-    const swings=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMs(b)-tsMs(a)).slice(0,100);
-    histSwings=swings;
-    card.classList.add('show');
-    if(!swings.length){ list.innerHTML='<div class="empty">No saved swings yet. Analyze a clip, then hit <b>Save</b>.</div>'; drawTrend([]); return; }
-    drawTrend([...swings].reverse());
-    list.innerHTML=swings.map(s=>{
+    const snap=await getDocs(query(swingCol(hid),orderBy('createdAt','desc'),limit(100)));
+    if(hid!==currentHitterId) return;
+    histSwings=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(!histSwings.length){ list.innerHTML='<div class="empty">No saved swings yet. Analyze a clip, then hit <b>Save</b>.</div>'; drawTrend([]); return; }
+    drawTrend([...histSwings].reverse());
+    list.innerHTML=histSwings.map(s=>{
       const dt=new Date(tsMs(s));
-      const ds=dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-      const col=s.composite>=78?'var(--grass)':s.composite>=58?'var(--amber)':'var(--stitch)';
-      return `<div class="hrow">
-        <span class="hscore" style="color:${col}">${s.composite}</span>
-        <span class="hmeta"><b>${ds}</b><small>${escapeHtml(s.sequence||'')}</small></span>
+      const ds=dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+      const g=s.grades?` · SEQ ${letter(s.grades.sequence)} · PWR ${letter(s.grades.power)} · STB ${letter(s.grades.stability)}`:'';
+      return `<div class="hrow" data-id="${s.id}">
+        <span class="hscore" style="color:${scoreColor(s.composite)}">${s.composite}</span>
+        <span class="hmeta"><b>${ds}</b><small>${escapeHtml(s.sequence||'')}${g}</small></span>
         <button class="mini load" data-id="${s.id}">Load</button>
-        <button class="mini del" data-id="${s.id}">✕</button></div>`;
+        <button class="mini del" data-id="${s.id}" aria-label="Delete swing">✕</button></div>`;
     }).join('');
-    list.querySelectorAll('.load').forEach(b=>b.onclick=()=>loadSavedSwing(swings.find(s=>s.id===b.dataset.id)));
+    list.querySelectorAll('.load').forEach(b=>b.onclick=()=>loadSavedSwing(histSwings.find(s=>s.id===b.dataset.id)));
     list.querySelectorAll('.del').forEach(b=>b.onclick=()=>delSwing(b.dataset.id));
-  }catch(e){ console.warn(e); list.innerHTML='<div class="empty">Could not load history. Check Firestore rules.</div>'; }
+    markHistoryRow();
+  }catch(e){ console.warn(e); list.innerHTML='<div class="empty">Couldn’t load history. Check your Firestore rules allow <b>users/{uid}/hitters/…</b></div>'; }
+}
+function markHistoryRow(){ document.querySelectorAll('#histList .hrow').forEach(r=>r.classList.toggle('cur',r.dataset.id===loadedSwingId)); }
+async function getReplay(hid,sid){
+  if(replayCache.has(sid)) return replayCache.get(sid);
+  const d=await getDoc(replayRef(hid,sid));
+  const r=d.exists()?d.data():null;
+  if(r) replayCache.set(sid,r);
+  return r;
 }
 async function delSwing(id){
-  if(!confirm('Delete this swing?')) return;
-  try{ await deleteDoc(doc(db,'users',uid,'swings',id)); loadHistory(); }catch(e){}
+  const ok=await confirmSheet('Delete this swing?','The scores and skeleton replay will be removed.'); if(!ok) return;
+  try{
+    const b=writeBatch(db); b.delete(doc(swingCol(currentHitterId),id)); b.delete(replayRef(currentHitterId,id)); await b.commit();
+    replayCache.delete(id);
+    if(loadedSwingId===id){ loadedSwingId=null; analysisSaved=false; updateSaveBtn(); }
+    loadHistory(); toast('Swing deleted');
+  }catch(e){ toast('Delete failed','bad'); }
 }
-function savedContact(s){ return s.replay&&Number.isInteger(s.replay.contactIdx)?s.replay.contactIdx:null; }
-function loadSavedSwing(s){
-  if(!s||!s.replay||!s.replay.frames){ alert('This swing has no replay data.'); return; }
-  stopPlayback(); releaseVideo(); clipMeta=null;
+async function loadSavedSwing(s){
+  if(!s) return;
+  let rp=null;
+  try{ rp=await getReplay(currentHitterId,s.id); }catch(e){ console.warn(e); }
+  if(!rp||!rp.frames){ alertSheet('No replay data','This swing’s skeleton data couldn’t be loaded.'); return; }
+  stopPlayback(); releaseVideo(); clipMeta=null; clearErr();
   setBats(s.bats||bats,false);
-  curAspect=s.replay.aspect||16/9;
-  lastRawFrames=unpackFrames(s.replay.frames);
-  manualContact=s.replay.manual?savedContact(s):null;
-  // always replay with the contact frame the swing was scored with
-  analysis=analyze(lastRawFrames,bats,savedContact(s),curAspect);
+  curAspect=rp.aspect||16/9;
+  lastRawFrames=unpackFrames(rp.frames);
+  const sc=Number.isInteger(rp.contactIdx)?rp.contactIdx:null;
+  manualContact=rp.manual?sc:null;
+  analysis=analyze(lastRawFrames,bats,sc,curAspect);
+  loadedSwingId=s.id; analysisSaved=true;
   intake.style.display='none'; proc.classList.remove('show'); results.classList.add('show');
   curIdx=0;
+  setView('3d');
   renderResults(analysis);
   setFrame(analysis.phases.load.i);
-  window.scrollTo({top:0,behavior:'smooth'});
+  setStatus('live','Saved swing');
+  markHistoryRow();
+  window.scrollTo({top:results.offsetTop-12,behavior:'smooth'});
 }
 
 function drawTrend(swings){
-  const cv=$('#trend'); if(!cv) return;
-  const cssW=cv.clientWidth; if(!cssW) return;
+  const cv=$('#trend'); const cssW=cv.clientWidth; if(!cssW) return;
   const dpr=devicePixelRatio||1, ctx=cv.getContext('2d');
   cv.width=Math.round(cssW*dpr); cv.height=Math.round(90*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
   const W=cssW,H=90; ctx.clearRect(0,0,W,H);
@@ -1553,27 +1767,44 @@ function drawTrend(swings){
   ctx.strokeStyle=COLOR.clay;ctx.lineWidth=2.2;ctx.beginPath();
   swings.forEach((s,i)=>{ const x=xs(i),y=ys(s.composite); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
   ctx.stroke();
-  swings.forEach((s,i)=>{ const x=xs(i),y=ys(s.composite);
-    ctx.fillStyle=s.composite>=78?COLOR.grass:s.composite>=58?COLOR.amber:COLOR.stitch;
-    ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill(); });
+  swings.forEach((s,i)=>{ ctx.fillStyle=scoreColor(s.composite); ctx.beginPath();ctx.arc(xs(i),ys(s.composite),3.2,0,7);ctx.fill(); });
+}
+new ResizeObserver(()=>{ if(histSwings.length) drawTrend([...histSwings].reverse()); }).observe($('#trend').parentElement);
+
+/* ---- one-time move of swings saved by the previous version (users/{uid}/swings) ---- */
+async function migrateLegacy(){
+  if(settings.migratedV4) return;
+  try{
+    const snap=await getDocs(collection(db,'users',uid,'swings'));
+    let moved=0;
+    for(const d of snap.docs){
+      const s=d.data();
+      if(!s.hitterId||!hitters.some(h=>h.id===s.hitterId)) continue;
+      const {replay,hitterId,...summary}=s;
+      summary.hasReplay=!!replay; summary.v=summary.v||3;
+      const sref=doc(swingCol(hitterId)), b=writeBatch(db);
+      b.set(sref,summary);
+      if(replay) b.set(replayRef(hitterId,sref.id),replay);
+      b.delete(d.ref);
+      await b.commit(); moved++;
+    }
+    await setDoc(doc(db,'users',uid,'meta','settings'),{migratedV4:true},{merge:true});
+    settings.migratedV4=true;
+    if(moved){ toast(`Moved ${moved} saved swing${moved===1?'':'s'} to the new layout`); if(currentHitterId) loadHistory(); }
+  }catch(e){ console.warn('Legacy migration skipped:',e); }
 }
 
 /* ---- manual contact override ---- */
-function setContactToCurrent(){
-  if(!lastRawFrames||!analysis) return;
-  manualContact=curIdx; rerun();
-}
-function clearManualContact(){ manualContact=null; rerun(); }
+$('#setContactBtn').addEventListener('click',()=>{ if(!lastRawFrames||!analysis) return; manualContact=curIdx; analysisSaved=false; rerun(); });
+$('#autoContactBtn').addEventListener('click',()=>{ manualContact=null; analysisSaved=false; rerun(); });
 
-/* ===================== COMPARE (before / after, time-aligned at contact) ===================== */
+/* ===================== COMPARE (time-aligned at contact) ===================== */
 let cmpRAF=null, cmpRenderer=null, cmpScene=null, cmpCam=null, cmpControls=null;
-let cmpSkA=null, cmpSkB=null, cmpA_ref=null, cmpB_ref=null;
+let cmpSkA=null, cmpSkB=null, cmpA_ref=null, cmpB_ref=null, cmpToken=0;
 
 function buildSkeleton(scene,color,opacity){
-  const sp=JOINTS.map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.02,12,12),
-    new THREE.MeshStandardMaterial({color,transparent:opacity<1,opacity})); scene.add(m); return m; });
-  const ln=BONES.map(()=>{ const g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  const sp=JOINTS.map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.02,12,12),new THREE.MeshStandardMaterial({color,transparent:opacity<1,opacity})); scene.add(m); return m; });
+  const ln=BONES.map(()=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
     const l=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity})); scene.add(l); return l; });
   return {sp,ln};
 }
@@ -1581,8 +1812,7 @@ function poseSkeleton(sk,wlm){
   const pos=idx=>{ const p=wlm[idx]; return new THREE.Vector3(p.x,-p.y,-p.z); };
   JOINTS.forEach((idx,k)=>sk.sp[k].position.copy(pos(idx)));
   BONES.forEach((b,k)=>{ const p1=pos(b[0]),p2=pos(b[1]); const arr=sk.ln[k].geometry.attributes.position.array;
-    arr[0]=p1.x;arr[1]=p1.y;arr[2]=p1.z;arr[3]=p2.x;arr[4]=p2.y;arr[5]=p2.z;
-    sk.ln[k].geometry.attributes.position.needsUpdate=true; });
+    arr[0]=p1.x;arr[1]=p1.y;arr[2]=p1.z;arr[3]=p2.x;arr[4]=p2.y;arr[5]=p2.z; sk.ln[k].geometry.attributes.position.needsUpdate=true; });
 }
 function initCmp(){
   if(cmpRenderer) return;
@@ -1596,48 +1826,46 @@ function initCmp(){
   cmpControls=new OrbitControls(cmpCam,cmpRenderer.domElement); cmpControls.enableDamping=true;
   cmpScene.add(new THREE.AmbientLight(0xffffff,0.9));
   const dl=new THREE.DirectionalLight(0xffffff,0.5); dl.position.set(1,2,2); cmpScene.add(dl);
-  const grid=new THREE.GridHelper(2.4,12,0x2a3138,0x222a32); grid.position.y=-1.0;
-  grid.material.opacity=0.2; grid.material.transparent=true; cmpScene.add(grid);
+  const grid=new THREE.GridHelper(2.4,12,0x2a3138,0x222a32); grid.position.y=-1.0; grid.material.opacity=0.2; grid.material.transparent=true; cmpScene.add(grid);
   cmpSkA=buildSkeleton(cmpScene,0xE07A3E,1.0);
   cmpSkB=buildSkeleton(cmpScene,0x5BA9C8,0.85);
   new ResizeObserver(()=>{const W=host.clientWidth,H=host.clientHeight;if(W&&H){cmpRenderer.setSize(W,H);cmpCam.aspect=W/H;cmpCam.updateProjectionMatrix();}}).observe(host);
 }
-function startCmpLoop(){
-  if(cmpRAF) return;
-  const loop=()=>{ cmpControls.update(); cmpRenderer.render(cmpScene,cmpCam); cmpRAF=requestAnimationFrame(loop); };
-  loop();
-}
+function startCmpLoop(){ if(cmpRAF) return; const loop=()=>{ cmpControls.update(); cmpRenderer.render(cmpScene,cmpCam); cmpRAF=requestAnimationFrame(loop); }; loop(); }
 
 function openCompare(){
-  if(histSwings.length<2){ cloudBanner('Save at least two swings for this hitter to compare them.'); return; }
-  const opts=histSwings.map((s,i)=>{
-    const lbl=new Date(tsMs(s)).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+s.composite;
-    return `<option value="${s.id}">${lbl}</option>`;
-  }).join('');
+  if(histSwings.length<2){ toast('Save at least two swings for this hitter to compare'); return; }
+  const opts=histSwings.map(s=>`<option value="${s.id}">${new Date(tsMs(s)).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${s.composite}</option>`).join('');
   $('#cmpA').innerHTML=opts; $('#cmpB').innerHTML=opts;
-  $('#cmpA').value=histSwings[histSwings.length-1].id;  // oldest
-  $('#cmpB').value=histSwings[0].id;                    // newest
+  $('#cmpA').value=histSwings[histSwings.length-1].id;
+  $('#cmpB').value=histSwings[0].id;
   $('#cmpCard').classList.add('show');
   initCmp(); startCmpLoop();
   rebuildCompare();
   $('#cmpCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function rebuildCompare(){
-  const a=histSwings.find(s=>s.id===$('#cmpA').value);
-  const b=histSwings.find(s=>s.id===$('#cmpB').value);
-  if(!a||!b||!a.replay||!b.replay){ $('#cmpDelta').innerHTML='<div class="empty">One of these swings has no replay data.</div>'; return; }
-  const A=analyze(unpackFrames(a.replay.frames), a.bats||'R', savedContact(a), a.replay.aspect);
-  const B=analyze(unpackFrames(b.replay.frames), b.bats||'R', savedContact(b), b.replay.aspect);
-  $('#cmpAname').textContent='A · '+A.composite;
-  $('#cmpBname').textContent='B · '+B.composite;
+async function rebuildCompare(){
+  const token=++cmpToken, hid=currentHitterId;
+  const a=histSwings.find(s=>s.id===$('#cmpA').value), b=histSwings.find(s=>s.id===$('#cmpB').value);
+  $('#cmpDelta').innerHTML='<div class="empty">Loading swings…</div>';
+  let ra=null, rb=null;
+  try{ [ra,rb]=await Promise.all([getReplay(hid,a.id),getReplay(hid,b.id)]); }catch(e){ console.warn(e); }
+  if(token!==cmpToken) return;
+  if(!ra||!rb){ $('#cmpDelta').innerHTML='<div class="empty">One of these swings has no replay data.</div>'; return; }
+  const A=analyze(unpackFrames(ra.frames), a.bats||'R', Number.isInteger(ra.contactIdx)?ra.contactIdx:null, ra.aspect);
+  const B=analyze(unpackFrames(rb.frames), b.bats||'R', Number.isInteger(rb.contactIdx)?rb.contactIdx:null, rb.aspect);
+  $('#cmpAname').textContent='A · '+A.composite; $('#cmpBname').textContent='B · '+B.composite;
   cmpA_ref=A; cmpB_ref=B;
-  // scrub in ms relative to contact, so clips with different frame rates line up in real time
   const lo=Math.ceil(Math.max(A.times[0]-A.contactT, B.times[0]-B.contactT)*1000);
   const hi=Math.floor(Math.min(A.times[A.F.length-1]-A.contactT, B.times[B.F.length-1]-B.contactT)*1000);
   const sc=$('#cmpScrub'); sc.min=lo; sc.max=Math.max(lo,hi); sc.step=1; sc.value=0;
   sc.oninput=()=>cmpPhase(+sc.value);
   cmpPhase(0);
-  renderCmpDelta(A,B);
+  const rows=[`<div class="drow head"><span>Dimension</span><span class="dv">A</span><span class="dv">B</span><span class="dd">Δ score</span></div>`];
+  rows.push(deltaRow('Swing Index',A.composite,B.composite,B.composite-A.composite));
+  GROUPS.forEach(g=>{ const x=groupScore(A,g), y=groupScore(B,g); rows.push(deltaRow(g.label,letter(x)+' '+x,letter(y)+' '+y,y-x)); });
+  A.dims.forEach((d,i)=>{ const e=B.dims[i]; rows.push(deltaRow(d.name,d.val,e.val,e.score-d.score)); });
+  $('#cmpDelta').innerHTML=rows.join('');
 }
 function nearestIdx(an,t){ let bi=0,bd=Infinity; an.times.forEach((x,i)=>{ const d=Math.abs(x-t); if(d<bd){bd=d;bi=i;} }); return bi; }
 function cmpPhase(ms){
@@ -1646,27 +1874,12 @@ function cmpPhase(ms){
   poseSkeleton(cmpSkB,B.F[nearestIdx(B,B.contactT+ms/1000)].wlm);
   $('#cmpPhaseLbl').textContent = ms===0?'◉ contact' : (ms>0?`+${ms} ms after contact`:`${ms} ms before contact`);
 }
-function renderCmpDelta(A,B){
-  const rows=[`<div class="drow head"><span>Dimension</span><span class="dv">A</span><span class="dv">B</span><span class="dd">Δ score</span></div>`];
-  rows.push(deltaRow('Swing Index', A.composite, B.composite, B.composite-A.composite));
-  A.dims.forEach((d,i)=>{ const e=B.dims[i]; rows.push(deltaRow(d.name, d.val, e.val, e.score-d.score)); });
-  $('#cmpDelta').innerHTML=rows.join('');
-}
 function deltaRow(name, av, bv, d){
   const col=d>0?'var(--grass)':d<0?'var(--stitch)':'var(--muted)';
-  const sign=d>0?'+':'';
-  return `<div class="drow"><span class="dn">${name}</span><span class="dv">${av}</span><span class="dv">${bv}</span><span class="dd" style="color:${col}">${sign}${d}</span></div>`;
+  return `<div class="drow"><span class="dn">${name}</span><span class="dv">${av}</span><span class="dv">${bv}</span><span class="dd" style="color:${col}">${d>0?'+':''}${d}</span></div>`;
 }
 function closeCompare(){ $('#cmpCard').classList.remove('show'); if(cmpRAF){cancelAnimationFrame(cmpRAF);cmpRAF=null;} }
 
-hitterSel.addEventListener('change',onHitterChange);
-$('#addHitterBtn').addEventListener('click',addHitter);
-$('#histBtn').addEventListener('click',()=>{ const c=$('#histCard'); c.classList.toggle('show'); if(c.classList.contains('show')) loadHistory(); });
-$('#aiSetBtn').addEventListener('click',()=>$('#aiSetup').classList.toggle('show'));
-$('#saveWorkerBtn').addEventListener('click',saveWorkerUrl);
-$('#saveSwingBtn').addEventListener('click',saveSwing);
-$('#setContactBtn').addEventListener('click',setContactToCurrent);
-$('#autoContactBtn').addEventListener('click',clearManualContact);
 $('#compareBtn').addEventListener('click',openCompare);
 $('#cmpClose').addEventListener('click',closeCompare);
 $('#cmpA').addEventListener('change',rebuildCompare);
