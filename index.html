@@ -231,6 +231,33 @@
   .drow .dn{font-weight:500;}
   .drow .dv{font-family:'IBM Plex Mono',monospace;text-align:center;}
   .drow .dd{font-family:'IBM Plex Mono',monospace;font-weight:600;text-align:right;}
+
+  /* ---------- v3: fixes + film / phases ---------- */
+  .err-box.show{display:block;}
+  .toggles{display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+  .proc video{display:block;width:100%;max-width:380px;max-height:230px;margin:16px auto 4px;border-radius:10px;background:#0d1014;object-fit:contain;}
+  .proc-actions{display:flex;justify-content:center;margin-top:12px;}
+  .film{position:absolute;inset:0;display:none;background:#0d1014;}
+  .film.show{display:block;}
+  .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+  .film canvas{position:absolute;inset:0;width:100%;height:100%;}
+  .film-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);line-height:1.7;}
+  .film-empty.show{display:flex;}
+  .vhud{z-index:2;}
+  .vtoggle{position:absolute;top:10px;right:12px;z-index:3;background:rgba(20,24,29,.78);}
+  .seg button:disabled{opacity:.35;cursor:not-allowed;}
+  .phases{position:relative;height:42px;margin:2px 108px 0 52px;}
+  .phases button{position:absolute;top:0;transform:translateX(-50%);background:none;border:none;cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;
+    padding:7px 3px 0;white-space:nowrap;}
+  .phases button.lo{top:20px;}
+  .phases button::before{content:'';position:absolute;top:0;left:50%;width:1px;height:6px;background:currentColor;}
+  .phases button.lo::before{top:-20px;height:26px;opacity:.5;}
+  .phases button:hover{color:var(--chalk);}
+  .phases button.ct{color:var(--stitch);}
+  .phases button.tick{width:12px;height:12px;padding:0;}
+  .contactctl .btns{display:flex;gap:6px;}
 </style>
 </head>
 <body>
@@ -293,13 +320,25 @@
       <div class="tips">
         <b>BEST RESULTS</b><br>
         · Camera steady, roughly hip height &nbsp; · Hitter fully in frame, head to feet<br>
-        · Even lighting &nbsp; · Trim to a single cut so contact is captured
+        · Even lighting &nbsp; · Trim to a single cut so contact is captured<br>
+        · Clip <b>plays back</b> in slow motion? Set Clip speed (iPhone 240 fps slo-mo = ⅛×)
       </div>
-      <div class="hand-toggle">
-        Bats
-        <div class="seg" id="handSeg">
-          <button data-h="R" class="on">R</button>
-          <button data-h="L">L</button>
+      <div class="toggles">
+        <div class="hand-toggle">
+          Bats
+          <div class="seg" id="handSeg">
+            <button data-h="R" class="on">R</button>
+            <button data-h="L">L</button>
+          </div>
+        </div>
+        <div class="hand-toggle">
+          Clip speed
+          <div class="seg" id="speedSeg">
+            <button data-s="1" class="on">Real</button>
+            <button data-s="2">½×</button>
+            <button data-s="4">¼×</button>
+            <button data-s="8">⅛×</button>
+          </div>
         </div>
       </div>
     </div>
@@ -312,6 +351,7 @@
     <div class="bar"><i id="procBar"></i></div>
     <div class="lbl"><span id="procDetail">&nbsp;</span><span></span></div>
     <video id="vid" playsinline muted preload="auto"></video>
+    <div class="proc-actions"><button class="btn ghost" id="cancelBtn" style="font-size:12px;padding:8px 16px;">Cancel</button></div>
   </section>
 
   <!-- RESULTS -->
@@ -339,16 +379,29 @@
           <h3>3D Reconstruction <span class="tag" id="poseTag">33-pt pose</span></h3>
           <div class="viewer">
             <div id="three"></div>
+            <div class="film" id="film">
+              <video id="filmVid" playsinline muted preload="auto"></video>
+              <canvas id="filmCv"></canvas>
+              <div class="film-empty" id="filmEmpty"></div>
+            </div>
             <div class="vhud" id="vhud"></div>
+            <div class="seg vtoggle" id="viewSeg">
+              <button data-v="3d" class="on">3D</button>
+              <button data-v="film">Film</button>
+            </div>
           </div>
           <div class="vcontrols">
             <button class="play" id="playBtn" aria-label="Play">▶</button>
             <input type="range" class="scrub" id="scrub" min="0" max="100" value="0">
             <span class="frameno" id="frameno">—</span>
           </div>
+          <div class="phases" id="phaseTicks"></div>
           <div class="contactctl">
             <span id="contactLbl">Est. contact: frame —</span>
-            <button class="mini" id="setContactBtn">Set contact = current frame</button>
+            <span class="btns">
+              <button class="mini" id="autoContactBtn" style="display:none">Auto</button>
+              <button class="mini" id="setContactBtn">Set contact = current frame</button>
+            </span>
           </div>
         </div>
 
@@ -358,9 +411,10 @@
           <div class="legend">
             <span><i style="background:var(--clay)"></i>Pelvis</span>
             <span><i style="background:var(--sky)"></i>Torso</span>
-            <span><i style="background:var(--amber)"></i>Lead arm</span>
+            <span><i style="background:var(--amber)"></i>Lead arm (proxy)</span>
             <span><i style="background:var(--grass)"></i>Hands</span>
-            <span><i style="background:var(--stitch)"></i>Est. contact</span>
+            <span><i style="background:var(--stitch)"></i>Contact</span>
+            <span><i style="background:var(--muted)"></i>Phases</span>
           </div>
         </div>
       </div>
@@ -432,7 +486,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBjH3eyxtVIW3XJyu3fGzBhxnxKgP2MBRo",
@@ -446,7 +500,15 @@ const firebaseConfig = {
 let fbApp=null, auth=null, db=null, uid=null, cloudOK=false;
 let settings={workerUrl:""};
 let hitters=[], currentHitterId=null;
-let lastRawFrames=null;   // valid frames kept for saving the current analysis
+let lastRawFrames=null;     // unfiltered tracked frames for the current analysis (what gets saved)
+let manualContact=null;     // frame index pinned by the coach, or null for auto
+let clipMeta=null;          // {fps, slow, stride, effFps, aspect, fileDur}
+let curAspect=16/9;         // video width/height for 2D (image-space) metrics
+let videoURL=null;          // blob URL kept alive during the session for Film view
+let filmHasVideo=false;
+let cancelRequested=false;
+let tsClock=0;              // MediaPipe VIDEO mode needs ever-increasing timestamps for the landmarker's whole life
+let view='3d';
 
 async function initCloud(){
   try{
@@ -469,14 +531,304 @@ async function initCloud(){
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
 const WASM_URL  = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 
+/* BIOMECH-START */
 // MediaPipe landmark indices
 const L = {nose:0, Lsho:11, Rsho:12, Lelb:13, Relb:14, Lwr:15, Rwr:16,
            Lhip:23, Rhip:24, Lknee:25, Rknee:26, Lank:27, Rank:28};
 const BONES = [[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[12,14],[14,16],
                [23,25],[25,27],[24,26],[26,28],[0,11],[0,12]];
 const JOINTS = [0,11,12,13,14,15,16,23,24,25,26,27,28];
+const PHASES = [['load','Load'],['plant','Plant'],['launch','Launch'],['contact','Contact'],['finish','Finish']];
 
-let poseLandmarker=null, bats='R', frames=[], analysis=null;
+function v(wlm,i){ const p=wlm&&wlm[i]; return p? {x:p.x, y:p.y, z:p.z||0} : null; }
+function transverseAngle(a,b){ return Math.atan2(b.z-a.z, b.x-a.x); } // rotation about vertical (y)
+function unwrap(arr){
+  const out=arr.slice();
+  for(let i=1;i<out.length;i++){
+    let d=out[i]-out[i-1];
+    while(d>Math.PI){out[i]-=2*Math.PI;d=out[i]-out[i-1];}
+    while(d<-Math.PI){out[i]+=2*Math.PI;d=out[i]-out[i-1];}
+  }
+  return out;
+}
+function smooth(arr,w=3){
+  const out=arr.slice(), n=arr.length, k=Math.floor(w/2);
+  for(let i=0;i<n;i++){ let s=0,c=0; for(let j=-k;j<=k;j++){const idx=i+j; if(idx>=0&&idx<n){s+=arr[idx];c++;}} out[i]=s/c; }
+  return out;
+}
+// Quadratic Savitzky–Golay: smooths jitter but keeps peak height far better than a moving average.
+const SG={5:{c:[-3,12,17,12,-3],n:35},7:{c:[-2,3,6,7,6,3,-2],n:21},9:{c:[-21,14,39,54,59,54,39,14,-21],n:231}};
+function sgSmooth(arr,win){
+  const f=SG[win]; if(!f||arr.length<win) return smooth(arr,3);
+  const k=(win-1)/2, n=arr.length, out=arr.slice();
+  for(let i=0;i<n;i++){
+    if(i>=k&&i<n-k){ let s=0; for(let j=-k;j<=k;j++) s+=f.c[j+k]*arr[i+j]; out[i]=s/f.n; }
+    else { let s=0,c=0; for(let j=-1;j<=1;j++){const x=i+j; if(x>=0&&x<n){s+=arr[x];c++;}} out[i]=s/c; }
+  }
+  return out;
+}
+function median(a){ if(!a.length) return 0; const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; }
+function deriv(vals,times){
+  const n=vals.length, out=new Array(n).fill(0);
+  for(let i=1;i<n-1;i++){ const dt=times[i+1]-times[i-1]; out[i]=dt>0?(vals[i+1]-vals[i-1])/dt:0; }
+  if(n>1){ out[0]=out[1]; out[n-1]=out[n-2]; }
+  return out;
+}
+function dist3(a,b){ return Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z); }
+function angleAt(a,b,c){ // angle at b, degrees
+  const u={x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}, w={x:c.x-b.x,y:c.y-b.y,z:c.z-b.z};
+  const dot=u.x*w.x+u.y*w.y+u.z*w.z;
+  const m=Math.hypot(u.x,u.y,u.z)*Math.hypot(w.x,w.y,w.z);
+  return m>0? Math.acos(Math.max(-1,Math.min(1,dot/m)))*180/Math.PI : 0;
+}
+// Filter every tracked joint coordinate through time before any derivative is taken.
+function filterFrames(F,win){
+  const out=F.map(f=>({...f,
+    wlm:f.wlm?f.wlm.map(p=>p?{...p}:p):null,
+    lm:f.lm?f.lm.map(p=>p?{...p}:p):null}));
+  if(win<5||F.length<win) return out;
+  for(const key of ['wlm','lm']){
+    for(const idx of JOINTS){
+      if(!F.every(f=>f[key]&&f[key][idx])) continue;
+      for(const ax of ['x','y','z']){
+        if(typeof F[0][key][idx][ax]!=='number') continue;
+        const s=sgSmooth(F.map(f=>f[key][idx][ax]),win);
+        out.forEach((f,i)=>{ f[key][idx][ax]=s[i]; });
+      }
+    }
+  }
+  return out;
+}
+
+function analyze(rawFrames, bats, forcedContact, aspect){
+  aspect=aspect||16/9;
+  const valid=rawFrames.filter(f=>f.wlm);
+  const t0s=valid.map(f=>f.t), dts=[];
+  for(let i=1;i<t0s.length;i++) dts.push(t0s[i]-t0s[i-1]);
+  const effFps=1/(median(dts)||1/30);
+  const win= effFps>=90?7 : effFps>=45?5 : 3;
+  const F=filterFrames(valid,win);
+  const times=F.map(f=>f.t);
+  const N=F.length;
+  const has2D=F.every(f=>f.lm&&f.lm[L.nose]);
+  const angS = win>=5 ? (a=>a) : (a=>smooth(a,3));   // positions already SG-filtered at higher fps
+
+  // lead side
+  const lead = bats==='R'
+    ? {sho:L.Lsho, elb:L.Lelb, wr:L.Lwr, hip:L.Lhip, knee:L.Lknee, ank:L.Lank}
+    : {sho:L.Rsho, elb:L.Relb, wr:L.Rwr, hip:L.Rhip, knee:L.Rknee, ank:L.Rank};
+
+  // rotation angles — unwrap FIRST, then smooth (smoothing across the ±180° wrap creates fake spikes)
+  const hipAng = angS(unwrap(F.map(f=>transverseAngle(v(f.wlm,L.Lhip), v(f.wlm,L.Rhip)))));
+  const shoAng = angS(unwrap(F.map(f=>transverseAngle(v(f.wlm,L.Lsho), v(f.wlm,L.Rsho)))));
+  const armAng = angS(unwrap(F.map(f=>transverseAngle(v(f.wlm,lead.sho), v(f.wlm,lead.wr)))));
+
+  const hipW = deriv(hipAng,times).map(r=>Math.abs(r)*180/Math.PI);
+  const shoW = deriv(shoAng,times).map(r=>Math.abs(r)*180/Math.PI);
+  const armW = deriv(armAng,times).map(r=>Math.abs(r)*180/Math.PI);
+
+  // hand linear speed (m/s, relative to pelvis) — max of both wrists
+  const handSp=new Array(N).fill(0);
+  for(let i=1;i<N-1;i++){
+    const dt=times[i+1]-times[i-1]; if(dt<=0)continue;
+    const sa=dist3(v(F[i+1].wlm,L.Lwr),v(F[i-1].wlm,L.Lwr))/dt;
+    const sb=dist3(v(F[i+1].wlm,L.Rwr),v(F[i-1].wlm,L.Rwr))/dt;
+    handSp[i]=Math.max(sa,sb);
+  }
+  if(N>2){ handSp[0]=handSp[1]; handSp[N-1]=handSp[N-2]; }
+  const handSpS = win>=5 ? handSp : smooth(handSp);
+
+  const armExt = F.map(f=>angleAt(v(f.wlm,lead.sho), v(f.wlm,lead.elb), v(f.wlm,lead.wr)));
+
+  const peakIn=(a,lo,hi)=>{let mi=lo,mv=-1;for(let i=lo;i<=hi;i++)if(a[i]>mv){mv=a[i];mi=i;}return{i:mi,v:mv,t:times[mi]};};
+
+  // ---- contact: global hand-speed peak locates the swing; refine toward max lead-arm extension within ±45 ms
+  const pHand0=peakIn(handSpS,0,N-1);
+  let contactIdx;
+  if(Number.isInteger(forcedContact) && forcedContact>=0 && forcedContact<N){
+    contactIdx=forcedContact;
+  }else{
+    let lo=pHand0.i, hi=pHand0.i;
+    while(lo>0 && (pHand0.t-times[lo-1]<=0.045 || pHand0.i-lo<1)) lo--;
+    while(hi<N-1 && (times[hi+1]-pHand0.t<=0.045 || hi-pHand0.i<1)) hi++;
+    let eMax=1e-6,hMax=1e-6; for(let i=lo;i<=hi;i++){eMax=Math.max(eMax,armExt[i]);hMax=Math.max(hMax,handSpS[i]);}
+    let best=pHand0.i, bestV=-1;
+    for(let i=lo;i<=hi;i++){ const b=(handSpS[i]/hMax)*0.7+(armExt[i]/eMax)*0.3; if(b>bestV){bestV=b;best=i;} }
+    contactIdx=best;
+  }
+  const contactT=times[contactIdx];
+
+  // ---- analysis window: 600 ms before contact → 50 ms after (keeps follow-through spikes out of the peaks)
+  let w0=contactIdx, w1=contactIdx;
+  while(w0>0 && contactT-times[w0-1]<=0.6) w0--;
+  while(w1<N-1 && times[w1+1]-contactT<=0.05) w1++;
+  const pHip=peakIn(hipW,w0,w1), pSho=peakIn(shoW,w0,w1), pArm=peakIn(armW,w0,w1), pHand=peakIn(handSpS,w0,w1);
+
+  // swing initiation (launch): pelvis speed first crosses 25% of its peak
+  let initIdx=w0; const hipThresh=pHip.v*0.25;
+  for(let i=w0;i<=pHip.i;i++){ if(hipW[i]>hipThresh){ initIdx=Math.max(w0,i-1); break; } }
+  initIdx=Math.min(initIdx,contactIdx);
+
+  // ---- phases
+  let ld0=contactIdx; while(ld0>0 && contactT-times[ld0-1]<=1.5) ld0--;
+  let loadIdx=initIdx, coil=-1;          // max coil: torso turned furthest from its contact orientation
+  for(let i=ld0;i<=initIdx;i++){ const c=Math.abs(shoAng[i]-shoAng[contactIdx]); if(c>coil){coil=c;loadIdx=i;} }
+  const ankP=i=> has2D ? {x:F[i].lm[lead.ank].x*aspect, y:F[i].lm[lead.ank].y, z:0} : v(F[i].wlm,lead.ank);
+  const ankSp=new Array(N).fill(0);
+  for(let i=1;i<N-1;i++){ const dt=times[i+1]-times[i-1]; if(dt>0) ankSp[i]=dist3(ankP(i+1),ankP(i-1))/dt; }
+  let plantIdx=loadIdx;
+  if(contactIdx>loadIdx){
+    const pk=peakIn(ankSp,loadIdx,contactIdx);
+    plantIdx=pk.i;
+    for(let i=pk.i;i<=contactIdx;i++){ if(ankSp[i]<pk.v*0.25){ plantIdx=i; break; } }
+  }
+  plantIdx=Math.max(loadIdx,Math.min(plantIdx,contactIdx));
+  let finishIdx=N-1;
+  for(let i=contactIdx+1;i<N;i++){ if(handSpS[i]<pHand.v*0.3){ finishIdx=i; break; } }
+  const phases={load:{i:loadIdx},plant:{i:plantIdx},launch:{i:initIdx},contact:{i:contactIdx},finish:{i:finishIdx}};
+
+  // hip-shoulder separation (deg); peak in the window before contact
+  const sep = shoAng.map((s,i)=>(s-hipAng[i])*180/Math.PI);
+  let peakSep=0;
+  for(let i=ld0;i<=contactIdx;i++){ if(Math.abs(sep[i])>Math.abs(peakSep)) peakSep=sep[i]; }
+
+  // ---- image-space scale: MediaPipe world landmarks are hip-centred every frame, so anything about
+  // movement in SPACE (head drift, rise) must come from the 2D image landmarks, converted to cm.
+  let mPerImg=null;
+  if(has2D){
+    const ratios=[];
+    for(let i=w0;i<=contactIdx;i++){
+      const f=F[i];
+      const am={x:(f.lm[L.Lank].x+f.lm[L.Rank].x)/2*aspect, y:(f.lm[L.Lank].y+f.lm[L.Rank].y)/2};
+      const imgLen=Math.hypot(f.lm[L.nose].x*aspect-am.x, f.lm[L.nose].y-am.y);
+      const wa=v(f.wlm,L.Lank), wb=v(f.wlm,L.Rank);
+      const wLen=dist3(v(f.wlm,L.nose),{x:(wa.x+wb.x)/2,y:(wa.y+wb.y)/2,z:(wa.z+wb.z)/2});
+      if(imgLen>1e-3) ratios.push(wLen/imgLen);
+    }
+    mPerImg=ratios.length?median(ratios):null;
+  }
+  const imgSpace = has2D && mPerImg;
+
+  // head stability — max head drift from its launch position, launch → contact (cm)
+  let headDrift=0;
+  if(imgSpace){
+    const n0={x:F[initIdx].lm[L.nose].x*aspect, y:F[initIdx].lm[L.nose].y};
+    for(let i=initIdx;i<=contactIdx;i++){ const n={x:F[i].lm[L.nose].x*aspect,y:F[i].lm[L.nose].y};
+      headDrift=Math.max(headDrift,Math.hypot(n.x-n0.x,n.y-n0.y)); }
+    headDrift*=mPerImg*100;
+  }else{ // legacy saves without 2D: hip-relative fallback
+    const n0=v(F[initIdx].wlm,L.nose);
+    for(let i=initIdx;i<=contactIdx;i++) headDrift=Math.max(headDrift,dist3(v(F[i].wlm,L.nose),n0));
+    headDrift*=100;
+  }
+
+  // front-leg block — lead-knee straightening from its deepest flexion into contact
+  const kneeAngle=i=>angleAt(v(F[i].wlm,lead.hip), v(F[i].wlm,lead.knee), v(F[i].wlm,lead.ank));
+  let kneeMinIdx=initIdx, kneeMin=Infinity;
+  for(let i=initIdx;i<=contactIdx;i++){ const a=kneeAngle(i); if(a<kneeMin){kneeMin=a;kneeMinIdx=i;} }
+  const kneeContact=kneeAngle(contactIdx);
+  const blockExt=kneeContact-kneeMin;
+  const hipRise = imgSpace
+    ? (F[kneeMinIdx].lm[lead.hip].y - F[contactIdx].lm[lead.hip].y)*mPerImg*100   // image y is down
+    : null;
+
+  const timeToContactMs=(contactT-times[initIdx])*1000;
+
+  // ---- tracking quality
+  const visOf=(f,idx)=>{ const w=f.wlm&&f.wlm[idx], l=f.lm&&f.lm[idx];
+    if(w&&typeof w.visibility==='number') return w.visibility;
+    if(l&&typeof l.visibility==='number') return l.visibility;
+    return null; };
+  let visSum=0, visN=0;
+  const keyJ=[L.Lsho,L.Rsho,L.Lhip,L.Rhip,lead.wr,lead.knee,lead.ank];
+  F.forEach(f=>keyJ.forEach(idx=>{ const x=visOf(f,idx); if(x!=null){ visSum+=x; visN++; } }));
+  const conf = visN ? visSum/visN : null;
+  const swingFrames = contactIdx-initIdx+1;
+  const quality={ conf, frames:N, swingFrames, effFps, coarse: swingFrames<6 };
+
+  // ---- scoring
+  const order=[{n:'pelvis',t:pHip.t},{n:'torso',t:pSho.t},{n:'arm',t:pArm.t},{n:'hand',t:pHand.t}];
+  const rank={pelvis:0,torso:1,arm:2,hand:3};
+  const sorted=[...order].sort((a,b)=>a.t-b.t).map(o=>o.n);
+  let inversions=0;  // Kendall-tau: pairs fired in the wrong order (0–6). One adjacent swap = 1.
+  for(let i=0;i<4;i++) for(let j=i+1;j<4;j++) if(rank[sorted[i]]>rank[sorted[j]]) inversions++;
+  const seqOrderScore = Math.round(100*(1-inversions/6));
+
+  const peakTimes=order.map(o=>o.t).sort((a,b)=>a-b);
+  const gaps=[]; for(let i=1;i<4;i++) gaps.push((peakTimes[i]-peakTimes[i-1])*1000);
+  const avgGap=gaps.reduce((a,b)=>a+b,0)/gaps.length;
+  const lagScore=rangeScore(avgGap, 25, 90, 5, 180);
+
+  const sepScore = rangeScore(Math.abs(peakSep), 30, 55, 10, 80);
+  const pelvisSpeedScore = rangeScore(pHip.v, 450, 900, 150, 1300);
+  const handSpeedScore = rangeScore(pHand.v, 5, 11, 2.5, 16);
+  const headScore = invRangeScore(headDrift, 5, 15);
+  const blockScore = rangeScore(blockExt, 15, 55, -10, 80);
+
+  const dims=[
+    {key:'seq',  name:'Kinematic sequence order', note:'Peaks fired '+sorted.join(' → '),
+      val:(inversions===0?'In order':inversions+(inversions===1?' swap':' swaps')), score:seqOrderScore, color:'clay'},
+    {key:'lag',  name:'Sequence timing / lag', note:'Avg gap between segment peaks',
+      val:avgGap.toFixed(0)+' ms', score:lagScore, color:'clay'},
+    {key:'sep',  name:'Hip–shoulder separation', note:'Peak X-factor before contact',
+      val:Math.abs(peakSep).toFixed(0)+'°', score:sepScore, color:'sky'},
+    {key:'pelv', name:'Pelvis rotation speed', note:'Peak angular velocity (depth-based estimate)',
+      val:Math.round(pHip.v)+' °/s', score:pelvisSpeedScore, color:'sky'},
+    {key:'hand', name:'Peak hand speed', note:'Wrist speed relative to pelvis (bat-speed proxy)',
+      val:pHand.v.toFixed(1)+' m/s', score:handSpeedScore, color:'amber'},
+    {key:'head', name:'Head stability', note:imgSpace?'Max head drift, launch → contact':'Head drift (hip-relative · older save)',
+      val:headDrift.toFixed(1)+' cm', score:headScore, color:'grass'},
+    {key:'block',name:'Front-leg block (proxy)', note:'Lead-knee straightening, load → contact',
+      val:(blockExt>=0?'+':'')+blockExt.toFixed(0)+'°', score:blockScore, color:'grass'},
+  ];
+
+  const weights={seq:1.6,lag:1.0,sep:1.4,pelv:1.0,hand:1.2,head:1.0,block:1.1};
+  let ws=0,wt=0; dims.forEach(d=>{ws+=d.score*weights[d.key];wt+=weights[d.key];});
+  const composite=Math.round(ws/wt);
+
+  return {
+    F, times, dims, composite, bats, aspect, has2D, leadWr:lead.wr, w0, w1, phases,
+    series:{hipW,shoW,armW,handSp:handSpS, times},
+    peaks:{pHip,pSho,pArm,pHand}, contactIdx, contactT, initIdx, quality,
+    extras:{timeToContactMs, sorted, inversions, peakSep, headDrift, kneeContact, blockExt, hipRise, kneeMinIdx}
+  };
+}
+
+function rangeScore(x,goodLo,goodHi,hardLo,hardHi){
+  if(x>=goodLo&&x<=goodHi) return 100;
+  if(x<goodLo) return Math.max(0, Math.round(100*(x-hardLo)/(goodLo-hardLo)));
+  return Math.max(0, Math.round(100*(hardHi-x)/(hardHi-goodHi)));
+}
+function invRangeScore(x,goodMax,hardMax){ // smaller is better
+  if(x<=goodMax) return 100;
+  if(x>=hardMax) return 0;
+  return Math.round(100*(hardMax-x)/(hardMax-goodMax));
+}
+
+// Firestore rejects arrays nested directly inside arrays, so joints are stored as flat number lists.
+function r3(x){ return Math.round(x*1000)/1000; }
+function r4(x){ return Math.round(x*10000)/10000; }
+function packFrames(F){
+  return F.map(f=>{
+    const o={t:+f.t.toFixed(6), p:[]};
+    JOINTS.forEach(idx=>{ const q=f.wlm[idx]; o.p.push(r4(q.x),r4(q.y),r4(q.z)); });
+    if(f.lm){ o.q=[]; JOINTS.forEach(idx=>{ const q=f.lm[idx]; o.q.push(r4(q.x),r4(q.y)); }); }
+    return o;
+  });
+}
+function unpackFrames(packed){
+  return packed.map(fr=>{
+    const wlm=new Array(33).fill(null);
+    const flat=Array.isArray(fr.p[0])?null:fr.p;
+    JOINTS.forEach((idx,k)=>{ const c=flat?[flat[k*3],flat[k*3+1],flat[k*3+2]]:fr.p[k]; wlm[idx]={x:c[0],y:c[1],z:c[2]}; });
+    let lm=null;
+    if(fr.q){ lm=new Array(33).fill(null); JOINTS.forEach((idx,k)=>{ lm[idx]={x:fr.q[k*2],y:fr.q[k*2+1]}; }); }
+    return {t:fr.t, lm, wlm};
+  });
+}
+/* BIOMECH-END */
+
+let poseLandmarker=null, bats='R', slowFactor=1, frames=[], analysis=null;
 
 /* ---------- DOM ---------- */
 const $ = s=>document.querySelector(s);
@@ -491,26 +843,46 @@ function setStatus(state,text){
 function showErr(html){ errBox.innerHTML='<b>Heads up.</b> '+html; errBox.classList.add('show'); }
 function clearErr(){ errBox.classList.remove('show'); }
 
-/* ---------- handedness toggle ---------- */
-$('#handSeg').addEventListener('click',e=>{
+/* ---------- toggles ---------- */
+function setBats(h, reanalyze){
+  bats=h;
+  [...$('#handSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.h===h));
+  if(reanalyze && analysis && lastRawFrames && analysis.bats!==h) rerun();
+}
+$('#handSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setBats(b.dataset.h,true); });
+$('#speedSeg').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
-  bats=b.dataset.h;
-  [...$('#handSeg').children].forEach(x=>x.classList.toggle('on',x===b));
+  slowFactor=+b.dataset.s;
+  [...$('#speedSeg').children].forEach(x=>x.classList.toggle('on',x===b));
 });
 
 /* ---------- file intake ---------- */
 const drop=$('#drop'), fileInput=$('#file');
 $('#pickBtn').addEventListener('click',()=>fileInput.click());
 drop.addEventListener('click',e=>{ if(e.target.id!=='pickBtn') fileInput.click(); });
-fileInput.addEventListener('change',e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); });
+fileInput.addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) handleFile(f); });
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
-drop.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f&&f.type.startsWith('video')) handleFile(f); });
+drop.addEventListener('drop',e=>{
+  const f=e.dataTransfer.files[0]; if(!f) return;
+  if(!(f.type&&f.type.startsWith('video')) && !/\.(mov|mp4|m4v|webm)$/i.test(f.name)){ showErr('That file isn’t a video. Drop an .mp4 or .mov swing clip.'); return; }
+  handleFile(f);
+});
 $('#resetBtn').addEventListener('click',reset);
+$('#cancelBtn').addEventListener('click',()=>{ cancelRequested=true; $('#procStage').textContent='Cancelling…'; });
+
+function releaseVideo(){
+  const fv=$('#filmVid'); fv.removeAttribute('src'); try{fv.load();}catch(e){}
+  const pv=$('#vid'); pv.removeAttribute('src'); try{pv.load();}catch(e){}
+  if(videoURL){ URL.revokeObjectURL(videoURL); videoURL=null; }
+  filmHasVideo=false;
+}
 
 function reset(){
   results.classList.remove('show'); proc.classList.remove('show'); intake.style.display='';
-  frames=[]; analysis=null; lastRawFrames=null; stopPlayback(); setStatus('','Idle'); clearErr();
+  frames=[]; analysis=null; lastRawFrames=null; manualContact=null; clipMeta=null;
+  stopPlayback(); stop3DLoop(); closeCompare(); setView('3d'); releaseVideo();
+  setStatus('','Idle'); clearErr();
   $('#histCard').classList.remove('show'); updateSaveBtn();
 }
 
@@ -532,10 +904,35 @@ async function ensureEngine(){
   }
 }
 
+/* ---------- frame-rate detection ---------- */
+// Plays the clip at ¼ speed for a moment and reads real frame timestamps from requestVideoFrameCallback.
+function detectFps(vid){
+  return new Promise(resolve=>{
+    if(!('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return resolve(null);
+    const stamps=[]; let done=false;
+    const finish=()=>{
+      if(done) return; done=true;
+      try{ vid.pause(); }catch(e){} vid.playbackRate=1;
+      const d=[]; for(let i=1;i<stamps.length;i++){ const x=stamps[i]-stamps[i-1]; if(x>0.0005) d.push(x); }
+      if(d.length<3) return resolve(null);
+      const fps=1/Math.min(...d);
+      const common=[24,25,30,48,50,60,90,100,120,180,240,480,960];
+      const snap=common.find(c=>Math.abs(c-fps)/c<0.08);
+      resolve(snap||Math.round(fps));
+    };
+    const cb=(now,meta)=>{ if(done) return; stamps.push(meta.mediaTime); if(stamps.length>=14) finish(); else vid.requestVideoFrameCallback(cb); };
+    vid.muted=true; vid.playbackRate=0.25;
+    vid.requestVideoFrameCallback(cb);
+    const p=vid.play(); if(p&&p.catch) p.catch(()=>finish());
+    setTimeout(finish,2500);
+  });
+}
+
 /* ---------- main pipeline ---------- */
 async function handleFile(file){
-  clearErr();
+  clearErr(); cancelRequested=false;
   intake.style.display='none'; results.classList.remove('show');
+  stopPlayback(); closeCompare();
   proc.classList.add('show');
   const bar=$('#procBar'), pct=$('#procPct'), stage=$('#procStage'), detail=$('#procDetail');
   const setProg=(p,s,d)=>{bar.style.width=(p*100).toFixed(0)+'%';pct.textContent=Math.round(p*100)+'%';
@@ -545,60 +942,72 @@ async function handleFile(file){
     setProg(0.02,'Loading pose engine…','First run downloads ~10 MB model — cached after.');
     await ensureEngine();
 
+    releaseVideo();
     const vid=$('#vid');
-    const url=URL.createObjectURL(file);
-    vid.src=url;
+    videoURL=URL.createObjectURL(file);
+    vid.src=videoURL;
     await new Promise((res,rej)=>{
       vid.onloadedmetadata=()=>res();
-      vid.onerror=()=>rej(new Error('Could not read that video file.'));
+      vid.onerror=()=>rej(new Error('This browser could not decode that video. iPhone HEVC clips may not play in Chrome on Windows/Android — re-export as H.264 (“Most Compatible”) and try again.'));
     });
     const dur=vid.duration;
     if(!isFinite(dur)||dur<=0) throw new Error('Video has no readable duration. Try re-exporting the clip.');
-    if(dur>12) setProg(0.05,'Sampling swing…','Long clip — trim to the swing for sharper metrics.');
 
-    // sample plan
-    const MAXF=150;
-    const step=Math.max(dur/MAXF, 1/60);
-    setProg(0.08,'Tracking body…','Estimating 33 landmarks per frame.');
+    setProg(0.04,'Reading frame rate…','');
+    const fps=(await detectFps(vid))||30;
+    const totalF=Math.max(1,Math.floor(dur*fps));
+    const MAXF=360;
+    const stride=Math.max(1,Math.ceil(totalF/MAXF));
+    const slow=slowFactor;
+    curAspect=(vid.videoWidth&&vid.videoHeight)?vid.videoWidth/vid.videoHeight:16/9;
+    clipMeta={fps, slow, stride, effFps:fps*slow/stride, aspect:curAspect, fileDur:dur};
 
+    setProg(0.08,'Tracking body…',`${fps} fps clip · ${Math.ceil(totalF/stride)} frames to track`);
     frames=[];
-    let t=0, i=0, lastTs=-1;
-    while(t<=dur+1e-6){
-      await seekTo(vid,t);
-      let ts=Math.round(t*1000);
-      if(ts<=lastTs) ts=lastTs+1;
-      lastTs=ts;
+    const base=tsClock+1000;
+    let n=0;
+    for(let k=0;k<totalF;k+=stride){
+      if(cancelRequested) throw new Error('__cancel');
+      const ft=Math.min((k+0.5)/fps, Math.max(0,dur-0.001));   // land mid-frame: no duplicate frames
+      await seekTo(vid,ft);
+      let ts=base+Math.round(ft*1000);
+      if(ts<=tsClock) ts=tsClock+1;
+      tsClock=ts;
       let r=null;
-      try{ r=poseLandmarker.detectForVideo(vid,ts); }catch(e){ r=null; }
+      try{ r=poseLandmarker.detectForVideo(vid,ts); }catch(e){ console.warn('detect failed',e); r=null; }
       const lm = r&&r.landmarks&&r.landmarks[0]?r.landmarks[0]:null;
       const wlm= r&&r.worldLandmarks&&r.worldLandmarks[0]?r.worldLandmarks[0]:null;
-      frames.push({t, lm, wlm});
-      i++;
-      setProg(0.08+0.72*(t/dur), undefined, `Frame ${i} · ${Math.round(t*1000)} ms`);
-      t+=step;
+      frames.push({t:ft/slow, ft, lm, wlm});
+      n++;
+      setProg(0.08+0.8*(k/totalF), undefined, `Frame ${n} · ${Math.round(ft/slow*1000)} ms`);
     }
-    URL.revokeObjectURL(url);
 
     const valid=frames.filter(f=>f.wlm);
     if(valid.length<8){
-      proc.classList.remove('show'); intake.style.display='';
+      proc.classList.remove('show'); intake.style.display=''; releaseVideo();
       showErr('I could only track the body in '+valid.length+' frame(s). Make sure the full body is in frame, side-on, with even lighting — then try again.');
       setStatus('err','No track'); return;
     }
 
-    setProg(0.86,'Computing biomechanics…','Kinematic sequence · separation · stability.');
-    analysis=analyze(frames, bats);
-    lastRawFrames=analysis.F;
+    setProg(0.92,'Computing biomechanics…','Kinematic sequence · separation · stability.');
+    manualContact=null;
+    lastRawFrames=valid;
+    analysis=analyze(lastRawFrames, bats, null, curAspect);
 
-    setProg(0.97,'Rendering…','');
-    renderResults(analysis);
+    $('#filmVid').src=videoURL; filmHasVideo=true;
     setProg(1,'Done','');
-    setTimeout(()=>{ proc.classList.remove('show'); results.classList.add('show'); setStatus('live','Analysis ready'); },220);
+    proc.classList.remove('show'); results.classList.add('show');
+    renderResults(analysis);              // after the section is visible, so canvases measure correctly
+    setFrame(analysis.phases.load.i);
+    setStatus('live','Analysis ready');
+    if(currentHitterId) loadHistory();    // keep the hitter's history visible after "New swing"
 
   }catch(err){
-    console.error(err);
     proc.classList.remove('show'); intake.style.display='';
-    let msg=err.message||String(err);
+    if(err&&err.message==='__cancel'){ releaseVideo(); setStatus('','Idle'); return; }
+    console.error(err);
+    releaseVideo();
+    let msg=(err&&err.message)||String(err);
     if(/fetch|network|Failed to|wasm|model/i.test(msg))
       msg='Could not load the pose engine. This needs to run over https (e.g. GitHub Pages) so the browser can fetch the model — it will not load from a file:// path or a restricted sandbox.';
     showErr(msg);
@@ -608,196 +1017,26 @@ async function handleFile(file){
 
 function seekTo(video,t){
   return new Promise(res=>{
-    const done=()=>{ video.removeEventListener('seeked',done); res(); };
+    let fin=false;
+    const done=()=>{ if(fin)return; fin=true; video.removeEventListener('seeked',done); clearTimeout(to); res(); };
+    const to=setTimeout(done,2000);     // Safari occasionally drops 'seeked'
     video.addEventListener('seeked',done);
-    try{ video.currentTime=Math.min(t, (video.duration||t)); }catch(e){ res(); }
+    try{ video.currentTime=t; }catch(e){ done(); }
   });
 }
 
-/* ===================== BIOMECHANICS ===================== */
-function v(wlm,i){ return wlm? {x:wlm[i].x, y:wlm[i].y, z:wlm[i].z} : null; }
-function transverseAngle(a,b){ return Math.atan2(b.z-a.z, b.x-a.x); } // rotation about vertical (y)
-function unwrap(arr){
-  const out=arr.slice(); 
-  for(let i=1;i<out.length;i++){
-    let d=out[i]-out[i-1];
-    while(d>Math.PI){out[i]-=2*Math.PI;d=out[i]-out[i-1];}
-    while(d<-Math.PI){out[i]+=2*Math.PI;d=out[i]-out[i-1];}
-  }
-  return out;
-}
-function smooth(arr,w=3){
-  const out=arr.slice(), n=arr.length, k=Math.floor(w/2);
-  for(let i=0;i<n;i++){ let s=0,c=0; for(let j=-k;j<=k;j++){const idx=i+j; if(idx>=0&&idx<n){s+=arr[idx];c++;}} out[i]=s/c; }
-  return out;
-}
-function deriv(vals,times){
-  const n=vals.length, out=new Array(n).fill(0);
-  for(let i=1;i<n-1;i++){ const dt=times[i+1]-times[i-1]; out[i]=dt>0?(vals[i+1]-vals[i-1])/dt:0; }
-  if(n>1){ out[0]=out[1]; out[n-1]=out[n-2]; }
-  return out;
-}
-function dist3(a,b){ return Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z); }
-function angleAt(a,b,c){ // angle at b, between ba and bc, degrees
-  const u={x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}, w={x:c.x-b.x,y:c.y-b.y,z:c.z-b.z};
-  const dot=u.x*w.x+u.y*w.y+u.z*w.z;
-  const m=Math.hypot(u.x,u.y,u.z)*Math.hypot(w.x,w.y,w.z);
-  return m>0? Math.acos(Math.max(-1,Math.min(1,dot/m)))*180/Math.PI : 0;
-}
-
-function analyze(allFrames, bats, forcedContact){
-  const F=allFrames.filter(f=>f.wlm);
-  const times=F.map(f=>f.t);
-  const N=F.length;
-
-  // rotation angles
-  const hipAng = unwrap(smooth(F.map(f=>transverseAngle(v(f.wlm,L.Lhip), v(f.wlm,L.Rhip)))));
-  const shoAng = unwrap(smooth(F.map(f=>transverseAngle(v(f.wlm,L.Lsho), v(f.wlm,L.Rsho)))));
-
-  // lead side
-  const lead = bats==='R'
-    ? {sho:L.Lsho, elb:L.Lelb, wr:L.Lwr, hip:L.Lhip, knee:L.Lknee, ank:L.Lank}
-    : {sho:L.Rsho, elb:L.Relb, wr:L.Rwr, hip:L.Rhip, knee:L.Rknee, ank:L.Rank};
-
-  const armAng = unwrap(smooth(F.map(f=>transverseAngle(v(f.wlm,lead.sho), v(f.wlm,lead.wr)))));
-
-  // angular speeds (deg/s)
-  const hipW = deriv(hipAng,times).map(r=>Math.abs(r)*180/Math.PI);
-  const shoW = deriv(shoAng,times).map(r=>Math.abs(r)*180/Math.PI);
-  const armW = deriv(armAng,times).map(r=>Math.abs(r)*180/Math.PI);
-
-  // hand linear speed (m/s) — max of both wrists
-  const handSp=new Array(N).fill(0);
-  for(let i=1;i<N-1;i++){
-    const dt=times[i+1]-times[i-1]; if(dt<=0)continue;
-    const sa=dist3(v(F[i+1].wlm,L.Lwr),v(F[i-1].wlm,L.Lwr))/dt;
-    const sb=dist3(v(F[i+1].wlm,L.Rwr),v(F[i-1].wlm,L.Rwr))/dt;
-    handSp[i]=Math.max(sa,sb);
-  }
-  const handSpS=smooth(handSp);
-
-  // lead-arm extension (elbow angle; ~180° = fully extended through the ball)
-  const armExt = F.map(f=>angleAt(v(f.wlm,lead.sho), v(f.wlm,lead.elb), v(f.wlm,lead.wr)));
-
-  // peaks
-  const peak=(a)=>{let mi=0,mv=-1;for(let i=0;i<a.length;i++)if(a[i]>mv){mv=a[i];mi=i;}return{i:mi,v:mv,t:times[mi]};};
-  const pHip=peak(hipW), pSho=peak(shoW), pArm=peak(armW), pHand=peak(handSpS);
-
-  // swing initiation: first frame pelvis speed crosses 25% of its peak (at/before the pelvis peak)
-  let initIdx=0; const hipThresh=pHip.v*0.25;
-  for(let i=0;i<=pHip.i;i++){ if(hipW[i]>hipThresh){ initIdx=Math.max(0,i-1); break; } }
-
-  // contact estimate: refine peak hand speed toward maximum lead-arm extension nearby,
-  // which lands on the strike rather than a follow-through speed spike. Manual override wins.
-  let contactIdx;
-  if(Number.isInteger(forcedContact) && forcedContact>=0 && forcedContact<N){
-    contactIdx=forcedContact;
-  }else{
-    const extMax=Math.max(...armExt,1e-6), hsMax=Math.max(...handSpS,1e-6);
-    const base=pHand.i; let best=base, bestV=-1;
-    for(let i=Math.max(initIdx,base-3); i<=Math.min(N-1,base+3); i++){
-      const blend=(handSpS[i]/hsMax)*0.7 + (armExt[i]/extMax)*0.3;
-      if(blend>bestV){ bestV=blend; best=i; }
-    }
-    contactIdx=best;
-  }
-  const contactT=times[contactIdx];
-
-  // hip-shoulder separation (deg); peak before contact
-  const sep = shoAng.map((s,i)=>(s-hipAng[i])*180/Math.PI);
-  let peakSep=0, sepIdx=0;
-  for(let i=0;i<=contactIdx;i++){ if(Math.abs(sep[i])>Math.abs(peakSep)){peakSep=sep[i];sepIdx=i;} }
-
-  // head stability — nose path length from initiation→contact (cm)
-  let headPath=0;
-  for(let i=initIdx+1;i<=contactIdx;i++){ headPath+=dist3(v(F[i].wlm,L.nose),v(F[i-1].wlm,L.nose)); }
-  headPath*=100;
-
-  // front-leg block — straightening of the lead knee from its DEEPEST flexion into contact
-  const kneeAngle=i=>angleAt(v(F[i].wlm,lead.hip), v(F[i].wlm,lead.knee), v(F[i].wlm,lead.ank));
-  let kneeMinIdx=initIdx, kneeMin=Infinity;
-  for(let i=initIdx;i<=contactIdx;i++){ const a=kneeAngle(i); if(a<kneeMin){kneeMin=a;kneeMinIdx=i;} }
-  const kneeContact=kneeAngle(contactIdx);
-  const blockExt=kneeContact-kneeMin;                                   // degrees of post-up
-  const hipRise=(v(F[kneeMinIdx].wlm,lead.hip).y - v(F[contactIdx].wlm,lead.hip).y)*100; // cm (y is down)
-
-  const timeToContactMs=(contactT-times[initIdx])*1000;
-
-  // ---- tracking quality ----
-  const visOf=(f,idx)=>{ const w=f.wlm&&f.wlm[idx], l=f.lm&&f.lm[idx];
-    if(w&&typeof w.visibility==='number') return w.visibility;
-    if(l&&typeof l.visibility==='number') return l.visibility;
-    return null; };
-  let visSum=0, visN=0;
-  const keyJ=[L.Lsho,L.Rsho,L.Lhip,L.Rhip,lead.wr,lead.knee,lead.ank];
-  F.forEach(f=>keyJ.forEach(idx=>{ const x=visOf(f,idx); if(x!=null){ visSum+=x; visN++; } }));
-  const conf = visN ? visSum/visN : null;
-  const swingFrames = contactIdx-initIdx+1;
-  const quality={ conf, frames:N, swingFrames, coarse: swingFrames<6 };
-
-  // ---- scoring ----
-  const order=[{n:'pelvis',t:pHip.t},{n:'torso',t:pSho.t},{n:'arm',t:pArm.t},{n:'hand',t:pHand.t}];
-  const sorted=[...order].sort((a,b)=>a.t-b.t).map(o=>o.n);
-  const ideal=['pelvis','torso','arm','hand'];
-  let inversions=0; for(let i=0;i<4;i++) if(sorted[i]!==ideal[i]) inversions++;
-  const seqOrderScore = Math.max(0, 100 - inversions*22);
-
-  const peakTimes=[pHip.t,pSho.t,pArm.t,pHand.t].sort((a,b)=>a-b);
-  const gaps=[]; for(let i=1;i<4;i++) gaps.push((peakTimes[i]-peakTimes[i-1])*1000);
-  const avgGap=gaps.reduce((a,b)=>a+b,0)/gaps.length;
-  const lagScore=rangeScore(avgGap, 25, 90, 5, 180);
-
-  const sepScore = rangeScore(Math.abs(peakSep), 30, 55, 10, 80);
-  const pelvisSpeedScore = rangeScore(pHip.v, 450, 900, 150, 1300);
-  const handSpeedScore = rangeScore(pHand.v, 5, 11, 2.5, 16);
-  const headScore = invRangeScore(headPath, 4, 12);
-  const blockScore = rangeScore(blockExt, 15, 55, -10, 80);
-
-  const dims=[
-    {key:'seq',  name:'Kinematic sequence order', note:'Peaks fired '+sorted.join(' → '),
-      val:(inversions===0?'In order':inversions+' out of order'), score:seqOrderScore, color:'clay'},
-    {key:'lag',  name:'Sequence timing / lag', note:'Avg gap between segment peaks',
-      val:avgGap.toFixed(0)+' ms', score:lagScore, color:'clay'},
-    {key:'sep',  name:'Hip–shoulder separation', note:'Peak X-factor before contact',
-      val:Math.abs(peakSep).toFixed(0)+'°', score:sepScore, color:'sky'},
-    {key:'pelv', name:'Pelvis rotation speed', note:'Peak angular velocity',
-      val:Math.round(pHip.v)+' °/s', score:pelvisSpeedScore, color:'sky'},
-    {key:'hand', name:'Hand speed at release', note:'Peak wrist speed (bat-speed proxy)',
-      val:pHand.v.toFixed(1)+' m/s', score:handSpeedScore, color:'amber'},
-    {key:'head', name:'Head stability', note:'Head travel, launch → contact',
-      val:headPath.toFixed(1)+' cm', score:headScore, color:'grass'},
-    {key:'block',name:'Front-leg block (proxy)', note:'Lead-knee straightening, load → contact',
-      val:(blockExt>=0?'+':'')+blockExt.toFixed(0)+'°', score:blockScore, color:'grass'},
-  ];
-
-  const weights={seq:1.6,lag:1.0,sep:1.4,pelv:1.0,hand:1.2,head:1.0,block:1.1};
-  let ws=0,wt=0; dims.forEach(d=>{ws+=d.score*weights[d.key];wt+=weights[d.key];});
-  const composite=Math.round(ws/wt);
-
-  return {
-    F, times, dims, composite,
-    series:{hipW,shoW,armW,handSp:handSpS, times},
-    peaks:{pHip,pSho,pArm,pHand}, contactIdx, contactT, initIdx, quality,
-    extras:{timeToContactMs, sorted, inversions, peakSep, headPath, kneeContact, blockExt, hipRise, kneeMinIdx}
-  };
-}
-
-function rangeScore(x,goodLo,goodHi,hardLo,hardHi){
-  if(x>=goodLo&&x<=goodHi) return 100;
-  if(x<goodLo) return Math.max(0, Math.round(100*(x-hardLo)/(goodLo-hardLo)));
-  return Math.max(0, Math.round(100*(hardHi-x)/(hardHi-goodHi)));
-}
-function invRangeScore(x,goodMax,hardMax){ // smaller better
-  if(x<=goodMax) return 100;
-  if(x>=hardMax) return 0;
-  return Math.round(100*(hardMax-x)/(hardMax-goodMax));
+function rerun(){
+  if(!lastRawFrames) return;
+  const keep=curIdx;
+  analysis=analyze(lastRawFrames, bats, manualContact, curAspect);
+  renderResults(analysis);
+  setFrame(Math.min(keep, analysis.F.length-1));
 }
 
 /* ===================== RENDER ===================== */
-const COLOR={clay:'#E07A3E',sky:'#5BA9C8',amber:'#E8B84B',grass:'#6FA85A',stitch:'#E23B2E'};
+const COLOR={clay:'#E07A3E',sky:'#5BA9C8',amber:'#E8B84B',grass:'#6FA85A',stitch:'#E23B2E',muted:'#8A93A0',chalk:'#ECE7DD'};
 
 function renderResults(a){
-  // composite + verdict
   $('#compNum').textContent=a.composite;
   $('#compNum').style.color = a.composite>=78?COLOR.grass : a.composite>=58?COLOR.amber : COLOR.stitch;
   const low=[...a.dims].sort((x,y)=>x.score-y.score)[0];
@@ -808,7 +1047,6 @@ function renderResults(a){
     ? `Solid base with room to add. Biggest opportunity: <b>${low.name.toLowerCase()}</b>.`
     : `Energy is leaking out of the chain. Start with <b>${low.name.toLowerCase()}</b>.`;
 
-  // metrics
   const mEl=$('#metrics'); mEl.innerHTML='';
   a.dims.forEach(d=>{
     const c=COLOR[d.color]||COLOR.clay;
@@ -821,62 +1059,102 @@ function renderResults(a){
     requestAnimationFrame(()=>{ row.querySelector('.pill > i').style.width=d.score+'%'; });
   });
 
-  // extras footer
+  const rise=a.extras.hipRise;
   $('#foot').innerHTML =
     `<b>SEQUENCE</b> ${a.extras.sorted.join(' → ')} · `+
     `<b>TIME TO CONTACT</b> ${Math.round(a.extras.timeToContactMs)} ms · `+
     `<b>PEAK SEPARATION</b> ${Math.abs(a.extras.peakSep).toFixed(0)}° · `+
-    `<b>FRONT-SIDE RISE</b> ${a.extras.hipRise.toFixed(1)} cm · `+
+    `<b>FRONT-SIDE RISE</b> ${rise==null?'n/a':rise.toFixed(1)+' cm'} · `+
+    `<b>CAPTURE</b> ${Math.round(a.quality.effFps)} fps · `+
     `<b>FRAMES TRACKED</b> ${a.F.length}`;
 
   renderQuality(a);
-  $('#contactLbl').innerHTML = `Est. contact: <b>frame ${a.contactIdx+1}</b> (${Math.round(a.contactT*1000)} ms)`;
+  $('#contactLbl').innerHTML = `${manualContact!=null?'Contact (manual)':'Est. contact'}: <b>frame ${a.contactIdx+1}</b> (${Math.round(a.contactT*1000)} ms)`;
+  $('#autoContactBtn').style.display = manualContact!=null ? '' : 'none';
 
-  drawKChart(a);
+  const filmBtn=$('#viewSeg').querySelector('[data-v="film"]');
+  filmBtn.disabled=!a.has2D;
+  if(!a.has2D && view==='film') setView('3d');
+
   setup3D(a);
+  renderPhaseTicks(a);
+  drawKChart(a, curIdx);
   renderDrills(a, ruleDrills(a));
   updateSaveBtn();
+  if($('#histCard').classList.contains('show')&&histSwings.length) drawTrend([...histSwings].reverse());
 }
 
 function renderQuality(a){
   const q=a.quality, band=$('#qband'); if(!band) return;
   const msgs=[]; let level='good';
+  const bump=l=>{ if(l==='bad'||(l==='warn'&&level==='good')) level=l; };
   if(q.conf!=null){
     const pct=Math.round(q.conf*100);
-    const cl = q.conf>=0.7?'good':q.conf>=0.5?'warn':'bad';
-    if(cl==='warn'&&level==='good') level='warn';
-    if(cl==='bad') level='bad';
+    bump(q.conf>=0.7?'good':q.conf>=0.5?'warn':'bad');
     msgs.push(`<span class="qchip">TRACKING <b>${pct}%</b></span>`);
-    if(q.conf<0.5) msgs.push('Low landmark visibility — frame the full body side-on in even light for trustworthy numbers.');
-    else if(q.conf<0.7) msgs.push('Some joints were hard to see; treat the finer timing numbers as approximate.');
   }else{
-    msgs.push('<span class="qchip">TRACKING <b>n/a</b></span><span>replayed swing</span>');
+    msgs.push('<span class="qchip">TRACKING <b>n/a</b></span>');
   }
-  if(q.coarse){ level= level==='bad'?'bad':'warn';
-    msgs.push(`<span class="qchip">⚠ <b>${q.swingFrames}</b> frames across the swing</span>`);
-    msgs.push('Too few frames to trust sequence timing — film in slow-motion (120–240 fps) for sharp kinematics.');
+  msgs.push(`<span class="qchip">CAPTURE <b>${Math.round(q.effFps)} fps</b></span>`);
+  if(q.conf!=null&&q.conf<0.5) msgs.push('Low landmark visibility — frame the full body side-on in even light for trustworthy numbers.');
+  else if(q.conf!=null&&q.conf<0.7) msgs.push('Some joints were hard to see; treat the finer timing numbers as approximate.');
+  if(q.coarse||q.effFps<50){
+    bump('warn');
+    msgs.push(`<span class="qchip">⚠ <b>${q.swingFrames}</b> frames launch → contact</span>`);
+    msgs.push('Timing and speeds need more frames — film at 120–240 fps for sharp kinematics.');
+  }
+  if(clipMeta && analysis===a && clipMeta.slow===1 && clipMeta.fileDur>8){
+    bump('warn');
+    msgs.push('Long clip analyzed at real speed. If it plays in slow motion, set <b>Clip speed</b> and re-run — otherwise every speed reads too low.');
   }
   band.className='qband show '+level;
   band.innerHTML=msgs.join(' ');
 }
 
-/* ---- kinematic sequence chart ---- */
-function drawKChart(a){
-  const cv=$('#kchart'), ctx=cv.getContext('2d');
-  const W=cv.width=cv.clientWidth*devicePixelRatio, H=cv.height=280*devicePixelRatio;
-  ctx.scale(1,1);
-  const padL=44*devicePixelRatio,padR=14*devicePixelRatio,padT=14*devicePixelRatio,padB=30*devicePixelRatio;
+/* ---- kinematic sequence chart (zoomed to the swing, x-axis = ms from contact) ---- */
+function chartRange(a){
+  let lim=a.contactIdx; while(lim>0 && a.contactT-a.times[lim-1]<=0.8) lim--;
+  const i0=Math.max(lim,Math.min(a.w0,a.phases.load.i)-1);
+  const i1=Math.min(a.F.length-1,Math.max(a.w1,a.phases.finish.i)+1);
+  return [i0,i1];
+}
+function drawKChart(a, cur){
+  const cv=$('#kchart'); const cssW=cv.clientWidth; if(!cssW||!a) return;
+  const dpr=devicePixelRatio||1, cssH=280;
+  if(cv.width!==Math.round(cssW*dpr)) cv.width=Math.round(cssW*dpr);
+  if(cv.height!==Math.round(cssH*dpr)) cv.height=Math.round(cssH*dpr);
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=cssW,H=cssH,padL=44,padR=14,padT=34,padB=28;
   const plotW=W-padL-padR, plotH=H-padT-padB;
   ctx.clearRect(0,0,W,H);
-  const t0=a.times[0], t1=a.times[a.times.length-1], span=Math.max(t1-t0,1e-3);
+  const [i0,i1]=chartRange(a);
+  const t0=a.times[i0], t1=a.times[i1], span=Math.max(t1-t0,1e-3);
   const xOf=t=>padL+((t-t0)/span)*plotW;
-  // grid
-  ctx.strokeStyle='rgba(236,231,221,0.07)';ctx.lineWidth=1*devicePixelRatio;ctx.font=`${11*devicePixelRatio}px 'IBM Plex Mono', monospace`;ctx.fillStyle='rgba(138,147,160,0.8)';
+
+  ctx.strokeStyle='rgba(236,231,221,0.07)';ctx.lineWidth=1;ctx.font=`11px 'IBM Plex Mono', monospace`;ctx.fillStyle='rgba(138,147,160,0.8)';
   for(let g=0;g<=4;g++){ const y=padT+plotH*g/4; ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
-    ctx.fillText((100-g*25)+'%', 6*devicePixelRatio, y+4*devicePixelRatio); }
-  // x labels (ms)
+    ctx.fillText((100-g*25)+'%', 6, y+4); }
   ctx.textAlign='center';
-  for(let g=0;g<=4;g++){ const t=t0+span*g/4; const x=xOf(t); ctx.fillText(Math.round((t-t0)*1000)+'ms', x, H-9*devicePixelRatio); }
+  for(let g=0;g<=4;g++){ const t=t0+span*g/4; ctx.fillText(Math.round((t-a.contactT)*1000)+'ms', xOf(t), H-8); }
+
+  // phase markers (labels placed in two rows; skipped if they would collide)
+  ctx.font=`10px 'IBM Plex Mono', monospace`;
+  const ph=PHASES.map(([k,lbl])=>({k,lbl,i:a.phases[k].i})).filter(o=>o.i>=i0&&o.i<=i1)
+    .map(o=>({...o,x:xOf(a.times[o.i])})).sort((p,q)=>p.x-q.x);
+  const ci=ph.findIndex(o=>o.k==='contact'); if(ci>0){ const [c]=ph.splice(ci,1); ph.unshift(c); }
+  const placed=[];
+  ph.forEach(o=>{
+    const w=ctx.measureText(o.lbl.toUpperCase()).width+10;
+    let row=-1; for(let r=0;r<2;r++){ if(placed.every(p=>p.row!==r||Math.abs(p.x-o.x)>=(p.w+w)/2)){ row=r; break; } }
+    placed.push({...o,row,w});
+  });
+  placed.forEach(o=>{
+    const isC=o.k==='contact';
+    ctx.strokeStyle=isC?COLOR.stitch:'rgba(138,147,160,0.45)'; ctx.lineWidth=isC?1.6:1;
+    ctx.setLineDash(isC?[5,4]:[2,4]); ctx.beginPath(); ctx.moveTo(o.x,padT); ctx.lineTo(o.x,padT+plotH); ctx.stroke(); ctx.setLineDash([]);
+    if(o.row>=0){ ctx.fillStyle=isC?COLOR.stitch:COLOR.muted; ctx.textAlign='center';
+      ctx.fillText(o.lbl.toUpperCase(), Math.min(W-padR-o.w/2+5,Math.max(padL+o.w/2-5,o.x)), o.row===0?padT-6:padT-19); }
+  });
   ctx.textAlign='left';
 
   const series=[
@@ -886,29 +1164,56 @@ function drawKChart(a){
     {d:a.series.handSp,c:COLOR.grass,peak:a.peaks.pHand},
   ];
   series.forEach(s=>{
-    const mx=Math.max(...s.d,1e-6);
-    ctx.strokeStyle=s.c;ctx.lineWidth=2.4*devicePixelRatio;ctx.beginPath();
-    s.d.forEach((val,i)=>{ const x=xOf(a.times[i]); const y=padT+plotH*(1-val/mx);
-      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+    let mx=1e-6; for(let i=i0;i<=i1;i++) mx=Math.max(mx,s.d[i]);
+    ctx.strokeStyle=s.c;ctx.lineWidth=2.4;ctx.beginPath();
+    for(let i=i0;i<=i1;i++){ const x=xOf(a.times[i]), y=padT+plotH*(1-s.d[i]/mx); i===i0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
     ctx.stroke();
-    // peak dot
-    const px=xOf(s.peak.t), py=padT+plotH*(1-1);
-    ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(px,py,4*devicePixelRatio,0,7);ctx.fill();
+    const px=xOf(s.peak.t), py=padT+plotH*(1-s.peak.v/mx);
+    ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(px,py,4,0,7);ctx.fill();
   });
-  // contact line
-  const cx=xOf(a.contactT);
-  ctx.strokeStyle=COLOR.stitch;ctx.lineWidth=1.6*devicePixelRatio;ctx.setLineDash([5*devicePixelRatio,4*devicePixelRatio]);
-  ctx.beginPath();ctx.moveTo(cx,padT);ctx.lineTo(cx,padT+plotH);ctx.stroke();ctx.setLineDash([]);
-}
 
-/* ===================== 3D VIEWER ===================== */
+  // playhead
+  if(Number.isInteger(cur)&&cur>=i0&&cur<=i1){
+    const x=xOf(a.times[cur]);
+    ctx.strokeStyle='rgba(236,231,221,0.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,padT+plotH);ctx.stroke();
+  }
+}
+new ResizeObserver(()=>{ if(analysis) drawKChart(analysis,curIdx); }).observe($('#kchart').parentElement);
+
+/* ---- phase labels: greedy two-row placement; labels that can't fit become ticks with a tooltip ---- */
+function renderPhaseTicks(a){
+  const el=$('#phaseTicks'); el.innerHTML='';
+  const N=a.F.length, W=el.clientWidth||400;
+  const items=PHASES.map(([k,lbl])=>({k,lbl,i:a.phases[k].i}));
+  items.forEach(it=>{ it.p=N>1?it.i/(N-1):0; it.x=8+(W-16)*it.p; });
+  // contact gets first claim on the top row
+  const order=[...items].sort((x,y)=>x.x-y.x);
+  const ci=order.findIndex(o=>o.k==='contact'); if(ci>0){ const [c]=order.splice(ci,1); order.unshift(c); }
+  const rows=new Map(), placed=[];
+  order.forEach(it=>{
+    let r=-1; for(let q=0;q<2;q++){ if(placed.every(p=>p.r!==q||Math.abs(p.x-it.x)>=58)){ r=q; break; } }
+    placed.push({x:it.x,r}); rows.set(it.k,r);
+  });
+  items.forEach(it=>{
+    const r=rows.get(it.k);
+    const b=document.createElement('button');
+    b.className=(it.k==='contact'?'ct ':'')+(r===1?'lo':'')+(r===-1?' tick':'');
+    b.textContent=r===-1?'':it.lbl; b.title=`${it.lbl} · frame ${it.i+1}`; b.setAttribute('aria-label',it.lbl);
+    b.style.left=`calc(8px + (100% - 16px) * ${it.p.toFixed(4)})`;
+    b.onclick=()=>{ stopPlayback(); setFrame(it.i); };
+    el.appendChild(b);
+  });
+}
+new ResizeObserver(()=>{ if(analysis) renderPhaseTicks(analysis); }).observe($('#phaseTicks'));
+
+/* ===================== 3D VIEWER (built once, reused) ===================== */
 let scene,camera,renderer,controls,spheres=[],lines=[],raf3d=null;
 let playing=false, curIdx=0, playTimer=null;
 
-function setup3D(a){
+function init3D(){
+  if(renderer) return;
   const host=$('#three');
-  host.innerHTML='';
-  const w=host.clientWidth||600, h=host.clientHeight||400;
+  const w=host.clientWidth||600, h=host.clientHeight||450;
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(45,w/h,0.01,100);
   camera.position.set(0,0.2,3.2);
@@ -919,74 +1224,126 @@ function setup3D(a){
   controls.enableDamping=true;controls.target.set(0,0,0);
   scene.add(new THREE.AmbientLight(0xffffff,0.85));
   const dir=new THREE.DirectionalLight(0xffffff,0.6);dir.position.set(1,2,2);scene.add(dir);
-
-  // batter's box ground grid (clay)
   const grid=new THREE.GridHelper(2.4,12,0xE07A3E,0x2a3138);
   grid.position.y=-1.0; grid.material.opacity=0.25; grid.material.transparent=true;
   scene.add(grid);
-
-  // joints
   spheres=JOINTS.map(()=>{
     const m=new THREE.Mesh(new THREE.SphereGeometry(0.022,16,16),
-      new THREE.MeshStandardMaterial({color:0xECE7DD,emissive:0x000000,roughness:0.5}));
+      new THREE.MeshStandardMaterial({color:0xECE7DD,roughness:0.5}));
     scene.add(m);return m;
   });
-  // bones
   lines=BONES.map(()=>{
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
     const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xE07A3E}));scene.add(l);return l;
   });
+  new ResizeObserver(()=>{const W=host.clientWidth,H=host.clientHeight;if(W&&H){renderer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();}}).observe(host);
+}
+function start3DLoop(){
+  if(raf3d) return;
+  const loop=()=>{ controls.update(); renderer.render(scene,camera); raf3d=requestAnimationFrame(loop); };
+  loop();
+}
+function stop3DLoop(){ if(raf3d){ cancelAnimationFrame(raf3d); raf3d=null; } }
 
-  const ro=new ResizeObserver(()=>{const W=host.clientWidth,H=host.clientHeight;if(W&&H){renderer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();}});
-  ro.observe(host);
-
-  // controls wiring
-  const scrub=$('#scrub'); scrub.max=a.F.length-1; scrub.value=0;
+function setup3D(a){
+  init3D();
+  const scrub=$('#scrub'); scrub.max=a.F.length-1;
   scrub.oninput=()=>{ stopPlayback(); setFrame(+scrub.value); };
   $('#playBtn').onclick=togglePlay;
-
-  curIdx=0; setFrame(0);
-  if(raf3d) cancelAnimationFrame(raf3d);
-  (function loop(){ controls.update(); renderer.render(scene,camera); raf3d=requestAnimationFrame(loop); })();
+  setFrame(Math.min(curIdx,a.F.length-1));
+  start3DLoop();
 }
 
+function phaseAt(a,i){ const p=PHASES.find(([k])=>a.phases[k].i===i); return p?p[1]:null; }
+
 function setFrame(i){
-  const a=analysis; if(!a)return;
+  const a=analysis; if(!a||!renderer)return;
   i=Math.max(0,Math.min(a.F.length-1,i));
   curIdx=i;
-  const f=a.F[i], wlm=f.wlm;
-  // map world (meters, y-down) -> scene (y-up), scale up
-  const S=1.0;
-  const pos=idx=>{ const p=wlm[idx]; return new THREE.Vector3(p.x*S, -p.y*S, -p.z*S); };
-  JOINTS.forEach((idx,k)=>{ const p=pos(idx); spheres[k].position.copy(p);
-    const isContactJoint=(i===a.contactIdx&&(idx===L.Lwr||idx===L.Rwr));
-    spheres[k].material.color.setHex(isContactJoint?0xE23B2E:0xECE7DD);
-  });
+  const wlm=a.F[i].wlm;
+  const pos=idx=>{ const p=wlm[idx]; return new THREE.Vector3(p.x, -p.y, -p.z); };
+  const isC=(i===a.contactIdx);
+  JOINTS.forEach((idx,k)=>{ spheres[k].position.copy(pos(idx));
+    spheres[k].material.color.setHex(isC&&(idx===L.Lwr||idx===L.Rwr)?0xE23B2E:0xECE7DD); });
   BONES.forEach((b,k)=>{ const p1=pos(b[0]),p2=pos(b[1]);
     const arr=lines[k].geometry.attributes.position.array;
     arr[0]=p1.x;arr[1]=p1.y;arr[2]=p1.z;arr[3]=p2.x;arr[4]=p2.y;arr[5]=p2.z;
     lines[k].geometry.attributes.position.needsUpdate=true;
-    const atContact=(i===a.contactIdx);
-    lines[k].material.color.setHex(atContact?0xE23B2E:0xE07A3E);
+    lines[k].material.color.setHex(isC?0xE23B2E:0xE07A3E);
   });
-  // hud + scrub
-  const isC=(i===a.contactIdx);
-  $('#vhud').innerHTML=`FRAME <b>${i+1}/${a.F.length}</b><br>T <b>${Math.round(a.F[i].t*1000)} ms</b>`+(isC?'<br><span class="ct">◉ EST. CONTACT</span>':'');
+  const ph=phaseAt(a,i);
+  const rel=Math.round((a.times[i]-a.contactT)*1000);
+  $('#vhud').innerHTML=`FRAME <b>${i+1}/${a.F.length}</b><br>T <b>${rel>0?'+':''}${rel} ms</b> <span style="opacity:.7">from contact</span>`+
+    (ph?`<br><span class="${isC?'ct':''}" style="${isC?'':'color:var(--amber)'}">◉ ${ph.toUpperCase()}</span>`:'');
   $('#frameno').textContent=`${i+1} / ${a.F.length}`;
   $('#scrub').value=i;
+  drawFilm(i);
+  drawKChart(a,i);
 }
 function togglePlay(){ playing?stopPlayback():startPlayback(); }
 function startPlayback(){
-  const a=analysis; if(!a)return;
+  const a=analysis; if(!a||a.F.length<2)return;
   playing=true; $('#playBtn').textContent='❚❚';
   if(curIdx>=a.F.length-1) curIdx=0;
-  const dt=(a.F[1].t-a.F[0].t)*1000||33;
+  const dt=(a.times[1]-a.times[0])*1000||33;
   playTimer=setInterval(()=>{
     if(curIdx>=a.F.length-1){ stopPlayback(); return; }
     setFrame(curIdx+1);
-  }, Math.max(20,dt));
+  }, Math.max(33,dt));       // slow-mo captures replay slowed rather than flashing past
 }
 function stopPlayback(){ playing=false; $('#playBtn').textContent='▶'; if(playTimer){clearInterval(playTimer);playTimer=null;} }
+
+/* ===================== FILM VIEW (video + 2D skeleton) ===================== */
+function setView(vw){
+  view=vw;
+  [...$('#viewSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.v===vw));
+  $('#film').classList.toggle('show',vw==='film');
+  if(vw==='film') drawFilm(curIdx);
+}
+$('#viewSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&!b.disabled) setView(b.dataset.v); });
+new ResizeObserver(()=>{ if(view==='film') drawFilm(curIdx); }).observe($('#film'));
+
+function drawFilm(i){
+  if(view!=='film'||!analysis) return;
+  const a=analysis, f=a.F[i], host=$('#film'), cv=$('#filmCv'), fv=$('#filmVid'), empty=$('#filmEmpty');
+  const cw=host.clientWidth, ch=host.clientHeight; if(!cw||!ch) return;
+  const dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(cw*dpr)) cv.width=Math.round(cw*dpr);
+  if(cv.height!==Math.round(ch*dpr)) cv.height=Math.round(ch*dpr);
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
+  fv.style.display=filmHasVideo?'':'none';
+  if(!f.lm){ empty.innerHTML='No 2D tracking for this swing.'; empty.classList.add('show'); return; }
+  empty.classList.toggle('show',!filmHasVideo);
+  if(!filmHasVideo) empty.innerHTML='';
+  if(filmHasVideo && isFinite(f.ft) && Math.abs(fv.currentTime-f.ft)>0.0005){ try{ fv.currentTime=f.ft; }catch(e){} }
+
+  const asp=(filmHasVideo&&fv.videoWidth&&fv.videoHeight)?fv.videoWidth/fv.videoHeight:(a.aspect||16/9);
+  const s=Math.min(cw/asp,ch), dw=s*asp, dh=s, ox=(cw-dw)/2, oy=(ch-dh)/2;
+  if(!filmHasVideo){
+    ctx.fillStyle='#151a20'; ctx.fillRect(ox,oy,dw,dh);
+    ctx.fillStyle=COLOR.muted; ctx.font=`11px 'IBM Plex Mono', monospace`; ctx.textAlign='center';
+    ctx.fillText('SAVED SWING · SKELETON ONLY (VIDEO IS NEVER STORED)', cw/2, oy+dh-12); ctx.textAlign='left';
+  }
+  const P=(fr,idx)=>({x:ox+fr.lm[idx].x*dw, y:oy+fr.lm[idx].y*dh});
+
+  // hand path: launch → current frame
+  const from=a.initIdx, to=Math.min(i,a.phases.finish.i);
+  if(to>from){
+    ctx.lineWidth=3; ctx.lineCap='round';
+    for(let k=from+1;k<=to;k++){
+      const p0=P(a.F[k-1],a.leadWr), p1=P(a.F[k],a.leadWr);
+      ctx.strokeStyle=`rgba(232,184,75,${0.25+0.65*(k-from)/(to-from+1)})`;
+      ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.stroke();
+    }
+  }
+  const isC=i===a.contactIdx;
+  ctx.lineWidth=3; ctx.lineCap='round'; ctx.strokeStyle=isC?COLOR.stitch:COLOR.clay;
+  ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=4;
+  BONES.forEach(([b0,b1])=>{ const p=P(f,b0), q=P(f,b1); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); });
+  ctx.fillStyle=COLOR.chalk;
+  JOINTS.forEach(idx=>{ const p=P(f,idx); ctx.beginPath(); ctx.arc(p.x,p.y,3.5,0,7); ctx.fill(); });
+  ctx.shadowBlur=0;
+}
 
 /* ===================== DRILLS ===================== */
 const DRILL_LIB={
@@ -998,10 +1355,10 @@ const DRILL_LIB={
     how:'From a wide base, counter-rotate the shoulders as the front hip loads, hold the stretch a beat, then fire. 3×6 dry, then off a tee.'},
   pelv:{title:'Hip-turn band resistance', why:'Slow pelvis rotation limits the engine. Resisted turns build rotational rate.',
     how:'Loop a band at hip height; rotate the pelvis against it explosively, snapping back to neutral. 3×8 each side.'},
-  hand:{title:'Overload / underload bat swings', why:'Low hand speed at release responds well to varied-load barrel speed work.',
+  hand:{title:'Overload / underload bat swings', why:'Low hand speed responds well to varied-load barrel speed work.',
     how:'Alternate a heavier and a lighter bat for dry swings, focusing on a fast, loose release. 3×5 each, full intent.'},
-  head:{title:'Tee work with eyes-on-contact', why:'Excess head travel pulls the eyes off the ball and de-stabilizes the swing plane.',
-    how:'Off a tee, keep your head/eyes fixed on the contact point through the finish. Film side-on and check head drift. 3×8.'},
+  head:{title:'Tee work with eyes-on-contact', why:'Excess head drift pulls the eyes off the ball and de-stabilizes the swing plane.',
+    how:'Off a tee, keep your head/eyes fixed on the contact point through the finish. Film side-on and check head drift in Film view. 3×8.'},
   block:{title:'Front-leg block wall drill', why:'A soft front side bleeds off rotational energy. Train the lead leg to firm up into contact.',
     how:'Stand a few inches off a wall with the lead leg; swing and feel the front leg post and brace rather than collapse. 3×8.'},
 };
@@ -1014,7 +1371,7 @@ function ruleDrills(a){
   };});
 }
 function renderDrills(a, drills){
-  const el=$('#drills'); el.innerHTML='';
+  const el=$('#drills'); el.innerHTML=''; $('#drillSrc').textContent='rule-based';
   drills.forEach(d=>{
     const node=document.createElement('div');node.className='drill';
     node.innerHTML=`<div class="dh"><span class="badge ${d.ok?'ok':''}">${d.dim} · ${d.score}</span><h4>${d.title}</h4></div>
@@ -1029,22 +1386,20 @@ $('#aiBtn').addEventListener('click', async ()=>{
   const note=$('#aiNote'), btn=$('#aiBtn');
   const payload={ composite:analysis.composite, dimensions:analysis.dims.map(d=>({name:d.name,value:d.val,score:d.score})),
     sequence:analysis.extras.sorted.join(' -> '), separation:Math.abs(analysis.extras.peakSep).toFixed(0)+'deg',
-    timeToContactMs:Math.round(analysis.extras.timeToContactMs) };
+    timeToContactMs:Math.round(analysis.extras.timeToContactMs), captureFps:Math.round(analysis.quality.effFps) };
   const url=settings.workerUrl;
-  if(!url){
-    note.textContent='No Worker URL yet — click “AI setup” above and paste your Cloudflare Worker URL.';
-    return;
-  }
+  if(!url){ note.textContent='No Worker URL yet — click “AI setup” above and paste your Cloudflare Worker URL.'; return; }
   btn.disabled=true; note.textContent='Asking Claude…';
   try{
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({metrics:payload})});
+    if(!r.ok) throw new Error('Worker returned '+r.status);
     const data=await r.json();
     const text=data.text||data.content?.[0]?.text||'(no response)';
     $('#drillSrc').textContent='AI-written';
     const el=$('#drills'); const node=document.createElement('div');node.className='drill';
     node.innerHTML=`<div class="dh"><span class="badge ok">Claude</span><h4>Coaching notes</h4></div><p style="white-space:pre-wrap;color:#dfe3e8">${text.replace(/</g,'&lt;')}</p>`;
     el.prepend(node); note.textContent='Generated from your tracked metrics.';
-  }catch(e){ note.textContent='AI request failed — check the proxy URL and CORS.'; }
+  }catch(e){ note.textContent='AI request failed ('+(e.message||'network')+') — check the Worker URL and CORS.'; }
   finally{ btn.disabled=false; }
 });
 
@@ -1068,11 +1423,11 @@ async function loadSettings(){
   }catch(e){ console.warn(e); }
 }
 async function saveWorkerUrl(){
-  const v=$('#workerInput').value.trim();
-  settings.workerUrl=v;
-  if(cloudOK){ try{ await setDoc(doc(db,'users',uid,'meta','settings'),{workerUrl:v},{merge:true}); }catch(e){} }
+  const val=$('#workerInput').value.trim();
+  settings.workerUrl=val;
+  if(cloudOK){ try{ await setDoc(doc(db,'users',uid,'meta','settings'),{workerUrl:val},{merge:true}); }catch(e){} }
   $('#aiSetup').classList.remove('show');
-  $('#aiNote').textContent = v ? 'AI coaching ready — routes through your Worker.' : 'No Worker URL set.';
+  $('#aiNote').textContent = val ? 'AI coaching ready — routes through your Worker.' : 'No Worker URL set.';
 }
 
 async function loadRoster(){
@@ -1097,7 +1452,7 @@ async function addHitter(){
 function onHitterChange(){
   currentHitterId=hitterSel.value||null;
   const h=hitters.find(x=>x.id===currentHitterId);
-  if(h){ bats=h.bats; [...$('#handSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.h===bats)); }
+  if(h) setBats(h.bats, true);       // re-runs the current analysis if handedness changed
   $('#histBtn').disabled=!currentHitterId;
   updateSaveBtn();
   if(currentHitterId) loadHistory(); else $('#histCard').classList.remove('show');
@@ -1106,35 +1461,27 @@ function updateSaveBtn(){
   const btn=$('#saveSwingBtn'); if(!btn) return;
   const h=hitters.find(x=>x.id===currentHitterId);
   if(!currentHitterId){ btn.disabled=true; btn.textContent='Pick a hitter to save'; return; }
-  btn.disabled=!(cloudOK&&analysis);
+  btn.disabled=!(cloudOK&&analysis&&lastRawFrames);
   btn.textContent='Save to '+(h?h.name:'hitter');
 }
 
-function r3(x){ return Math.round(x*1000)/1000; }
-function packFrames(F){
-  return F.map(f=>({t:+f.t.toFixed(3), p:JOINTS.map(idx=>{const q=f.wlm[idx];return [r3(q.x),r3(q.y),r3(q.z)];})}));
-}
-function unpackFrames(packed){
-  return packed.map(fr=>{ const wlm=new Array(33).fill(null);
-    JOINTS.forEach((idx,k)=>{ const c=fr.p[k]; wlm[idx]={x:c[0],y:c[1],z:c[2]}; });
-    return {t:fr.t, wlm};
-  });
-}
-
 async function saveSwing(){
-  if(!cloudOK||!currentHitterId||!analysis) return;
+  if(!cloudOK||!currentHitterId||!analysis||!lastRawFrames) return;
   const btn=$('#saveSwingBtn'); const old=btn.textContent; btn.disabled=true; btn.textContent='Saving…';
   try{
     const rec={
-      v:2, hitterId:currentHitterId, bats, composite:analysis.composite,
+      v:3, hitterId:currentHitterId, bats:analysis.bats, composite:analysis.composite,
       dims:analysis.dims.map(d=>({name:d.name,val:d.val,score:d.score})),
       sequence:analysis.extras.sorted.join(' → '),
       quality:{ conf:analysis.quality.conf!=null?+analysis.quality.conf.toFixed(2):null,
-                swingFrames:analysis.quality.swingFrames, coarse:analysis.quality.coarse },
+                swingFrames:analysis.quality.swingFrames, coarse:analysis.quality.coarse,
+                effFps:Math.round(analysis.quality.effFps) },
       extras:{ timeToContactMs:Math.round(analysis.extras.timeToContactMs),
                peakSep:+Math.abs(analysis.extras.peakSep).toFixed(0),
-               headPath:+analysis.extras.headPath.toFixed(1) },
-      replay:{ frames:packFrames(lastRawFrames||analysis.F), contactIdx:analysis.contactIdx },
+               headDrift:+analysis.extras.headDrift.toFixed(1) },
+      replay:{ frames:packFrames(lastRawFrames), contactIdx:analysis.contactIdx, manual:manualContact!=null,
+               aspect:+(analysis.aspect||16/9).toFixed(4),
+               fps:clipMeta?clipMeta.fps:null, slow:clipMeta?clipMeta.slow:null },
       createdAt:serverTimestamp()
     };
     await addDoc(collection(db,'users',uid,'swings'),rec);
@@ -1143,21 +1490,22 @@ async function saveSwing(){
   }catch(e){ console.warn(e); alert('Save failed: '+(e.message||e)); btn.textContent=old; btn.disabled=false; }
 }
 
+const tsMs=s=>s.createdAt&&s.createdAt.toMillis?s.createdAt.toMillis():Date.now();
 async function loadHistory(){
   if(!cloudOK||!currentHitterId) return;
   const card=$('#histCard'), list=$('#histList');
   const h=hitters.find(x=>x.id===currentHitterId);
   $('#histName').textContent=h?h.name:'—';
   try{
-    // single-field orderBy → no composite index needed; filter by hitter client-side
-    const snap=await getDocs(query(collection(db,'users',uid,'swings'),orderBy('createdAt','desc'),limit(150)));
-    const swings=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.hitterId===currentHitterId);
+    // equality filter only → served by Firestore's automatic index (no composite index needed); sort client-side
+    const snap=await getDocs(query(collection(db,'users',uid,'swings'),where('hitterId','==',currentHitterId)));
+    const swings=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMs(b)-tsMs(a)).slice(0,100);
     histSwings=swings;
     card.classList.add('show');
     if(!swings.length){ list.innerHTML='<div class="empty">No saved swings yet. Analyze a clip, then hit <b>Save</b>.</div>'; drawTrend([]); return; }
     drawTrend([...swings].reverse());
     list.innerHTML=swings.map(s=>{
-      const dt=s.createdAt&&s.createdAt.toDate?s.createdAt.toDate():new Date();
+      const dt=new Date(tsMs(s));
       const ds=dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
       const col=s.composite>=78?'var(--grass)':s.composite>=58?'var(--amber)':'var(--stitch)';
       return `<div class="hrow">
@@ -1174,44 +1522,50 @@ async function delSwing(id){
   if(!confirm('Delete this swing?')) return;
   try{ await deleteDoc(doc(db,'users',uid,'swings',id)); loadHistory(); }catch(e){}
 }
+function savedContact(s){ return s.replay&&Number.isInteger(s.replay.contactIdx)?s.replay.contactIdx:null; }
 function loadSavedSwing(s){
   if(!s||!s.replay||!s.replay.frames){ alert('This swing has no replay data.'); return; }
-  bats=s.bats||bats;
-  analysis=analyze(unpackFrames(s.replay.frames),bats);
-  lastRawFrames=analysis.F;
+  stopPlayback(); releaseVideo(); clipMeta=null;
+  setBats(s.bats||bats,false);
+  curAspect=s.replay.aspect||16/9;
+  lastRawFrames=unpackFrames(s.replay.frames);
+  manualContact=s.replay.manual?savedContact(s):null;
+  // always replay with the contact frame the swing was scored with
+  analysis=analyze(lastRawFrames,bats,savedContact(s),curAspect);
   intake.style.display='none'; proc.classList.remove('show'); results.classList.add('show');
+  curIdx=0;
   renderResults(analysis);
+  setFrame(analysis.phases.load.i);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function drawTrend(swings){
   const cv=$('#trend'); if(!cv) return;
-  const ctx=cv.getContext('2d');
-  const W=cv.width=cv.clientWidth*devicePixelRatio, H=cv.height=90*devicePixelRatio;
-  ctx.clearRect(0,0,W,H);
+  const cssW=cv.clientWidth; if(!cssW) return;
+  const dpr=devicePixelRatio||1, ctx=cv.getContext('2d');
+  cv.width=Math.round(cssW*dpr); cv.height=Math.round(90*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=cssW,H=90; ctx.clearRect(0,0,W,H);
   if(!swings.length) return;
-  const pad=10*devicePixelRatio;
+  const pad=10;
   const xs=i=>swings.length<2?W/2:pad+i*(W-2*pad)/(swings.length-1);
-  const ys=v=>H-pad-(v/100)*(H-2*pad);
-  [58,78].forEach(v=>{ ctx.strokeStyle='rgba(236,231,221,0.08)';ctx.lineWidth=devicePixelRatio;ctx.beginPath();ctx.moveTo(pad,ys(v));ctx.lineTo(W-pad,ys(v));ctx.stroke(); });
-  ctx.strokeStyle=COLOR.clay;ctx.lineWidth=2.2*devicePixelRatio;ctx.beginPath();
+  const ys=val=>H-pad-(val/100)*(H-2*pad);
+  [58,78].forEach(val=>{ ctx.strokeStyle='rgba(236,231,221,0.08)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,ys(val));ctx.lineTo(W-pad,ys(val));ctx.stroke(); });
+  ctx.strokeStyle=COLOR.clay;ctx.lineWidth=2.2;ctx.beginPath();
   swings.forEach((s,i)=>{ const x=xs(i),y=ys(s.composite); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
   ctx.stroke();
   swings.forEach((s,i)=>{ const x=xs(i),y=ys(s.composite);
     ctx.fillStyle=s.composite>=78?COLOR.grass:s.composite>=58?COLOR.amber:COLOR.stitch;
-    ctx.beginPath();ctx.arc(x,y,3.2*devicePixelRatio,0,7);ctx.fill(); });
+    ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill(); });
 }
 
 /* ---- manual contact override ---- */
 function setContactToCurrent(){
   if(!lastRawFrames||!analysis) return;
-  const keep=curIdx;
-  analysis=analyze(lastRawFrames, bats, keep);
-  renderResults(analysis);
-  setFrame(keep);
+  manualContact=curIdx; rerun();
 }
+function clearManualContact(){ manualContact=null; rerun(); }
 
-/* ===================== COMPARE (before / after) ===================== */
+/* ===================== COMPARE (before / after, time-aligned at contact) ===================== */
 let cmpRAF=null, cmpRenderer=null, cmpScene=null, cmpCam=null, cmpControls=null;
 let cmpSkA=null, cmpSkB=null, cmpA_ref=null, cmpB_ref=null;
 
@@ -1230,34 +1584,9 @@ function poseSkeleton(sk,wlm){
     arr[0]=p1.x;arr[1]=p1.y;arr[2]=p1.z;arr[3]=p2.x;arr[4]=p2.y;arr[5]=p2.z;
     sk.ln[k].geometry.attributes.position.needsUpdate=true; });
 }
-
-function openCompare(){
-  if(histSwings.length<2){ cloudBanner('Save at least two swings for this hitter to compare them.'); return; }
-  const opts=histSwings.map((s,i)=>{
-    const dt=s.createdAt&&s.createdAt.toDate?s.createdAt.toDate():null;
-    const lbl=(dt?dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}):('#'+(i+1)))+' · '+s.composite;
-    return `<option value="${s.id}">${lbl}</option>`;
-  }).join('');
-  $('#cmpA').innerHTML=opts; $('#cmpB').innerHTML=opts;
-  $('#cmpA').value=histSwings[histSwings.length-1].id;  // oldest
-  $('#cmpB').value=histSwings[0].id;                    // newest
-  $('#cmpCard').classList.add('show');
-  rebuildCompare();
-  $('#cmpCard').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function rebuildCompare(){
-  const a=histSwings.find(s=>s.id===$('#cmpA').value);
-  const b=histSwings.find(s=>s.id===$('#cmpB').value);
-  if(!a||!b||!a.replay||!b.replay){ $('#cmpDelta').innerHTML='<div class="empty">One of these swings has no replay data.</div>'; return; }
-  const A=analyze(unpackFrames(a.replay.frames), a.bats||'R');
-  const B=analyze(unpackFrames(b.replay.frames), b.bats||'R');
-  $('#cmpAname').textContent='A · '+a.composite;
-  $('#cmpBname').textContent='B · '+b.composite;
-  setupCmpScene(A,B);
-  renderCmpDelta(A,B);
-}
-function setupCmpScene(A,B){
-  const host=$('#cmpThree'); host.innerHTML='';
+function initCmp(){
+  if(cmpRenderer) return;
+  const host=$('#cmpThree');
   const w=host.clientWidth||600, h=host.clientHeight||380;
   cmpScene=new THREE.Scene();
   cmpCam=new THREE.PerspectiveCamera(45,w/h,0.01,100); cmpCam.position.set(0,0.2,3.4);
@@ -1271,26 +1600,54 @@ function setupCmpScene(A,B){
   grid.material.opacity=0.2; grid.material.transparent=true; cmpScene.add(grid);
   cmpSkA=buildSkeleton(cmpScene,0xE07A3E,1.0);
   cmpSkB=buildSkeleton(cmpScene,0x5BA9C8,0.85);
+  new ResizeObserver(()=>{const W=host.clientWidth,H=host.clientHeight;if(W&&H){cmpRenderer.setSize(W,H);cmpCam.aspect=W/H;cmpCam.updateProjectionMatrix();}}).observe(host);
+}
+function startCmpLoop(){
+  if(cmpRAF) return;
+  const loop=()=>{ cmpControls.update(); cmpRenderer.render(cmpScene,cmpCam); cmpRAF=requestAnimationFrame(loop); };
+  loop();
+}
+
+function openCompare(){
+  if(histSwings.length<2){ cloudBanner('Save at least two swings for this hitter to compare them.'); return; }
+  const opts=histSwings.map((s,i)=>{
+    const lbl=new Date(tsMs(s)).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+s.composite;
+    return `<option value="${s.id}">${lbl}</option>`;
+  }).join('');
+  $('#cmpA').innerHTML=opts; $('#cmpB').innerHTML=opts;
+  $('#cmpA').value=histSwings[histSwings.length-1].id;  // oldest
+  $('#cmpB').value=histSwings[0].id;                    // newest
+  $('#cmpCard').classList.add('show');
+  initCmp(); startCmpLoop();
+  rebuildCompare();
+  $('#cmpCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function rebuildCompare(){
+  const a=histSwings.find(s=>s.id===$('#cmpA').value);
+  const b=histSwings.find(s=>s.id===$('#cmpB').value);
+  if(!a||!b||!a.replay||!b.replay){ $('#cmpDelta').innerHTML='<div class="empty">One of these swings has no replay data.</div>'; return; }
+  const A=analyze(unpackFrames(a.replay.frames), a.bats||'R', savedContact(a), a.replay.aspect);
+  const B=analyze(unpackFrames(b.replay.frames), b.bats||'R', savedContact(b), b.replay.aspect);
+  $('#cmpAname').textContent='A · '+A.composite;
+  $('#cmpBname').textContent='B · '+B.composite;
   cmpA_ref=A; cmpB_ref=B;
-  const lo=Math.max(-A.contactIdx,-B.contactIdx);
-  const hi=Math.min(A.F.length-1-A.contactIdx, B.F.length-1-B.contactIdx);
-  const sc=$('#cmpScrub'); sc.min=lo; sc.max=hi; sc.value=0;
+  // scrub in ms relative to contact, so clips with different frame rates line up in real time
+  const lo=Math.ceil(Math.max(A.times[0]-A.contactT, B.times[0]-B.contactT)*1000);
+  const hi=Math.floor(Math.min(A.times[A.F.length-1]-A.contactT, B.times[B.F.length-1]-B.contactT)*1000);
+  const sc=$('#cmpScrub'); sc.min=lo; sc.max=Math.max(lo,hi); sc.step=1; sc.value=0;
   sc.oninput=()=>cmpPhase(+sc.value);
   cmpPhase(0);
-  const ro=new ResizeObserver(()=>{const W=host.clientWidth,H=host.clientHeight;if(W&&H&&cmpRenderer){cmpRenderer.setSize(W,H);cmpCam.aspect=W/H;cmpCam.updateProjectionMatrix();}});
-  ro.observe(host);
-  if(cmpRAF) cancelAnimationFrame(cmpRAF);
-  (function loop(){ if(!cmpControls)return; cmpControls.update(); cmpRenderer.render(cmpScene,cmpCam); cmpRAF=requestAnimationFrame(loop); })();
+  renderCmpDelta(A,B);
 }
-function cmpPhase(p){
-  const A=cmpA_ref,B=cmpB_ref; if(!A||!B)return;
-  const ia=Math.max(0,Math.min(A.F.length-1,A.contactIdx+p));
-  const ib=Math.max(0,Math.min(B.F.length-1,B.contactIdx+p));
-  poseSkeleton(cmpSkA,A.F[ia].wlm); poseSkeleton(cmpSkB,B.F[ib].wlm);
-  $('#cmpPhaseLbl').textContent = p===0?'◉ contact' : (p>0?`+${p} after contact`:`${p} before contact`);
+function nearestIdx(an,t){ let bi=0,bd=Infinity; an.times.forEach((x,i)=>{ const d=Math.abs(x-t); if(d<bd){bd=d;bi=i;} }); return bi; }
+function cmpPhase(ms){
+  const A=cmpA_ref,B=cmpB_ref; if(!A||!B||!cmpSkA)return;
+  poseSkeleton(cmpSkA,A.F[nearestIdx(A,A.contactT+ms/1000)].wlm);
+  poseSkeleton(cmpSkB,B.F[nearestIdx(B,B.contactT+ms/1000)].wlm);
+  $('#cmpPhaseLbl').textContent = ms===0?'◉ contact' : (ms>0?`+${ms} ms after contact`:`${ms} ms before contact`);
 }
 function renderCmpDelta(A,B){
-  const rows=[`<div class="drow head"><span>Dimension</span><span class="dv">A</span><span class="dv">B</span><span class="dd">Δ</span></div>`];
+  const rows=[`<div class="drow head"><span>Dimension</span><span class="dv">A</span><span class="dv">B</span><span class="dd">Δ score</span></div>`];
   rows.push(deltaRow('Swing Index', A.composite, B.composite, B.composite-A.composite));
   A.dims.forEach((d,i)=>{ const e=B.dims[i]; rows.push(deltaRow(d.name, d.val, e.val, e.score-d.score)); });
   $('#cmpDelta').innerHTML=rows.join('');
@@ -1300,7 +1657,7 @@ function deltaRow(name, av, bv, d){
   const sign=d>0?'+':'';
   return `<div class="drow"><span class="dn">${name}</span><span class="dv">${av}</span><span class="dv">${bv}</span><span class="dd" style="color:${col}">${sign}${d}</span></div>`;
 }
-function closeCompare(){ $('#cmpCard').classList.remove('show'); if(cmpRAF){cancelAnimationFrame(cmpRAF);cmpRAF=null;} cmpControls=null; }
+function closeCompare(){ $('#cmpCard').classList.remove('show'); if(cmpRAF){cancelAnimationFrame(cmpRAF);cmpRAF=null;} }
 
 hitterSel.addEventListener('change',onHitterChange);
 $('#addHitterBtn').addEventListener('click',addHitter);
@@ -1309,6 +1666,7 @@ $('#aiSetBtn').addEventListener('click',()=>$('#aiSetup').classList.toggle('show
 $('#saveWorkerBtn').addEventListener('click',saveWorkerUrl);
 $('#saveSwingBtn').addEventListener('click',saveSwing);
 $('#setContactBtn').addEventListener('click',setContactToCurrent);
+$('#autoContactBtn').addEventListener('click',clearManualContact);
 $('#compareBtn').addEventListener('click',openCompare);
 $('#cmpClose').addEventListener('click',closeCompare);
 $('#cmpA').addEventListener('change',rebuildCompare);
