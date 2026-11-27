@@ -322,6 +322,112 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .toast.bad{border-color:rgba(226,59,46,.5);}
   @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} }
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:4px;margin:-4px 0 18px;border-bottom:1px solid var(--line);}
+  .tab{display:inline-flex;align-items:center;gap:8px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);
+    padding:10px 14px 11px;margin-bottom:-1px;cursor:pointer;font-family:var(--cond);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;}
+  .tab svg{width:18px;height:18px;flex:none;}
+  .tab:hover{color:var(--chalk);}
+  .tab[aria-selected="true"]{color:var(--clay);border-bottom-color:var(--clay);}
+  @media(max-width:640px){
+    .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border:none;border-top:1px solid var(--line-strong);
+      background:rgba(20,24,29,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:4px 8px calc(4px + env(safe-area-inset-bottom));gap:0;}
+    .tab{flex:1;flex-direction:column;gap:3px;justify-content:center;font-size:11.5px;padding:8px 4px 6px;border-bottom:none;border-top:2px solid transparent;margin:0;}
+    .tab[aria-selected="true"]{border-top-color:var(--clay);}
+    .tab svg{width:22px;height:22px;}
+    .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+    .toast{bottom:calc(84px + env(safe-area-inset-bottom));}
+  }
+  [hidden]{display:none!important;}
+
+  .welcome{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(224,122,62,.14),rgba(224,122,62,.04));
+    border:1px solid rgba(224,122,62,.35);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+  .welcome p{flex:1;min-width:200px;font-size:14px;}
+  .welcome p b{color:var(--clay);}
+  .welcome .x{background:none;border:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:4px 6px;}
+  .card h3 .gl{margin-left:auto;font-size:11.5px;text-transform:none;letter-spacing:.02em;}
+  .card h3 .gl + .tag{margin-left:8px;}
+
+  /* ---------- guide ---------- */
+  .guide-wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:start;}
+  .toc{position:sticky;top:16px;display:flex;flex-direction:column;gap:2px;}
+  .toc .cap{margin-bottom:8px;}
+  .toc a{display:flex;gap:10px;align-items:center;color:var(--muted);text-decoration:none;font-size:14px;padding:7px 10px;border-radius:8px;border-left:2px solid transparent;}
+  .toc a span{font-family:var(--mono);font-size:11.5px;color:var(--muted);min-width:18px;}
+  .toc a:hover{color:var(--chalk);background:var(--panel);}
+  .toc a.on{color:var(--chalk);background:var(--panel);border-left-color:var(--clay);}
+  .toc a.on span{color:var(--clay);}
+  @media(max-width:900px){
+    .guide-wrap{grid-template-columns:minmax(0,1fr);gap:14px;}
+    .toc{position:sticky;top:0;z-index:5;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:6px;padding:10px 0;margin:-6px 0 0;
+      background:linear-gradient(var(--slate) 80%,transparent);}
+    .toc::-webkit-scrollbar{display:none;}
+    .toc .cap{display:none;}
+    .toc a{flex:none;border:1px solid var(--line-strong);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap;}
+    .toc a.on{border-color:var(--clay);color:var(--clay);}
+  }
+  .g-hero{background:linear-gradient(135deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:18px;}
+  .g-hero h2{font-family:var(--cond);font-weight:800;font-size:30px;letter-spacing:.04em;text-transform:uppercase;line-height:1.05;}
+  .g-hero h2 b{color:var(--clay);}
+  .g-hero > p{color:#cfd4da;font-size:15px;margin-top:6px;max-width:620px;}
+  .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px;}
+  .flow a{display:block;text-decoration:none;color:var(--chalk);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:12px;}
+  .flow a:hover{border-color:var(--clay);}
+  .flow i{font-style:normal;font-family:var(--cond);font-weight:900;font-size:26px;color:var(--clay);line-height:1;}
+  .flow b{display:block;font-family:var(--cond);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;margin-top:4px;}
+  .flow small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
+  @media(max-width:640px){ .flow{grid-template-columns:repeat(2,minmax(0,1fr));} .g-hero h2{font-size:25px;} }
+
+  .gsec{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-bottom:16px;scroll-margin-top:16px;}
+  @media(max-width:900px){ .gsec{scroll-margin-top:64px;padding:18px;} }
+  .gsec > h3{display:flex;align-items:center;gap:12px;font-family:var(--cond);font-weight:700;font-size:21px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px;}
+  .gsec > h3 .n{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:rgba(224,122,62,.15);color:var(--clay);font-size:17px;flex:none;}
+  .gsec p{font-size:14.5px;color:#d5d9de;}
+  .gsec p + p{margin-top:9px;}
+  .gsec b{color:var(--chalk);}
+  .gsec h4{font-family:var(--cond);font-weight:600;font-size:15.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;}
+  .steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:9px;margin-top:10px;}
+  .steps li{counter-increment:s;position:relative;padding-left:34px;font-size:14.5px;color:#d5d9de;}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;border:1px solid var(--line-strong);
+    display:grid;place-items:center;font-family:var(--mono);font-size:11.5px;color:var(--clay);}
+  .checks{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin-top:10px;}
+  .checks li{position:relative;padding-left:24px;font-size:14px;color:#d5d9de;}
+  .checks li::before{content:'✓';position:absolute;left:0;color:var(--grass);font-weight:700;}
+  @media(max-width:640px){ .checks{grid-template-columns:minmax(0,1fr);} }
+  .gsplit{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:center;}
+  @media(max-width:760px){ .gsplit{grid-template-columns:minmax(0,1fr);} }
+  .gfig{background:#10141a;border:1px solid var(--line);border-radius:12px;padding:12px;}
+  .gfig svg{width:100%;height:auto;display:block;}
+  .gfig figcaption{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:8px;text-align:center;}
+  .demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px;}
+  .demo .grade{flex:1 1 160px;min-width:0;}
+  .demo .grade em{font-family:'Inter',sans-serif;font-size:13px;color:#cfd4da;}
+  .demo .cchip{font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .tip{display:flex;gap:10px;background:rgba(91,169,200,.08);border:1px solid rgba(91,169,200,.28);border-radius:10px;padding:11px 13px;margin-top:14px;font-size:14px;color:#d3e6ee;}
+  .tip::before{content:'TIP';font-family:var(--mono);font-size:11px;font-weight:600;color:var(--sky);letter-spacing:.1em;padding-top:2px;flex:none;}
+  .tip.warn{background:rgba(232,184,75,.08);border-color:rgba(232,184,75,.3);color:#efe2c2;}
+  .tip.warn::before{content:'NOTE';color:var(--amber);}
+  .gtable{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px;}
+  .gtable th{text-align:left;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:0 10px 8px 0;border-bottom:1px solid var(--line-strong);}
+  .gtable td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:#d5d9de;}
+  .gtable tr:last-child td{border-bottom:none;}
+  .gtable td:first-child{color:var(--chalk);font-weight:500;}
+  .gtable .mono{font-family:var(--mono);font-size:12.5px;white-space:nowrap;color:var(--chalk);}
+  @media(max-width:640px){
+    .gtable.stack thead{display:none;}
+    .gtable.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line);}
+    .gtable.stack td{display:block;border:none;padding:2px 0;}
+    .gtable.stack td[data-l]::before{content:attr(data-l) ' · ';font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+  }
+  .phase-demo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px;}
+  .phase-demo div{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px;}
+  .phase-demo b{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);}
+  .phase-demo div.ct b{color:var(--stitch);}
+  .phase-demo span{display:block;font-size:13px;color:#cfd4da;margin-top:3px;}
+  @media(max-width:760px){ .phase-demo{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  .gcta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line-strong);border-radius:6px;padding:1px 6px;color:var(--chalk);white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -347,6 +453,20 @@
     </div>
     <div class="status" role="status"><span class="dot" id="statusDot"></span><span id="statusText">Idle</span></div>
   </header>
+
+  <nav class="tabs" role="tablist" aria-label="SwingLab sections">
+    <button class="tab" id="tabAnalyze" role="tab" aria-selected="true" aria-controls="appView">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 5.2c2 2.2 2 11.4 0 13.6M15.5 5.2c-2 2.2-2 11.4 0 13.6"/></svg>Analyze</button>
+    <button class="tab" id="tabGuide" role="tab" aria-selected="false" aria-controls="guideView">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/></svg>Guide</button>
+  </nav>
+
+  <div id="appView" role="tabpanel" aria-labelledby="tabAnalyze">
+  <div class="welcome" id="welcome" hidden>
+    <p><b>New to SwingLab?</b> The 2-minute guide shows how to film a swing and read the results.</p>
+    <button class="btn primary sm" data-guide="">Open guide</button>
+    <button class="x" id="welcomeX" aria-label="Dismiss">×</button>
+  </div>
 
   <!-- HITTERS -->
   <div class="hitterbar">
@@ -376,7 +496,7 @@
     </div>
     <div class="intake-foot">
       <div class="tips">
-        <b>BEST RESULTS</b> · <button class="linkbtn" id="howBtn">How to film</button><br>
+        <b>BEST RESULTS</b> · <button class="linkbtn" id="howBtn">How to film</button> · <button class="linkbtn" data-guide="">Full guide</button><br>
         · Camera steady at hip height, side-on · Head to feet in frame<br>
         · Even lighting · Trim to a single swing<br>
         · Clip <b>plays</b> in slow motion? Set Clip speed (iPhone 240 fps slo-mo = ⅛×)
@@ -423,7 +543,7 @@
     <div class="grid">
       <div class="stack">
         <div class="card">
-          <h3>Swing replay <span class="tag" id="poseTag">33-pt pose</span></h3>
+          <h3>Swing replay <button class="linkbtn gl" data-guide="g-replay">How to use</button><span class="tag" id="poseTag">33-pt pose</span></h3>
           <div class="viewer">
             <div id="three"></div>
             <div class="film" id="film">
@@ -450,7 +570,7 @@
         </div>
 
         <div class="card">
-          <h3>Kinematic sequence <span class="tag" id="ttcTag">launch → contact —</span></h3>
+          <h3>Kinematic sequence <button class="linkbtn gl" data-guide="g-chart">How to read</button><span class="tag" id="ttcTag">launch → contact —</span></h3>
           <canvas id="kchart" height="280"></canvas>
           <div class="legend">
             <span><i style="background:var(--clay)"></i>Pelvis</span>
@@ -464,7 +584,7 @@
 
       <div class="stack">
         <div class="card">
-          <h3>Scored dimensions</h3>
+          <h3>Scored dimensions <button class="linkbtn gl" data-guide="g-metrics">What these mean</button></h3>
           <div id="metrics"></div>
         </div>
         <div class="card">
@@ -498,6 +618,212 @@
       <input type="range" class="scrub" id="cmpScrub" min="0" max="100" value="50" aria-label="Time from contact">
     </div>
     <div class="cmp-delta" id="cmpDelta"></div>
+  </div>
+
+  </div><!-- /appView -->
+
+  <!-- GUIDE -->
+  <div id="guideView" role="tabpanel" aria-labelledby="tabGuide" hidden>
+    <div class="guide-wrap">
+      <nav class="toc" id="toc" aria-label="Guide sections">
+        <span class="cap">In this guide</span>
+        <a href="#g-hitter" data-sec="g-hitter"><span>01</span>Pick a hitter</a>
+        <a href="#g-film" data-sec="g-film"><span>02</span>Film the swing</a>
+        <a href="#g-analyze" data-sec="g-analyze"><span>03</span>Analyze</a>
+        <a href="#g-score" data-sec="g-score"><span>04</span>Read the scoreboard</a>
+        <a href="#g-replay" data-sec="g-replay"><span>05</span>Replay &amp; phases</a>
+        <a href="#g-chart" data-sec="g-chart"><span>06</span>Sequence chart</a>
+        <a href="#g-metrics" data-sec="g-metrics"><span>07</span>The 7 metrics</a>
+        <a href="#g-drills" data-sec="g-drills"><span>08</span>Drills &amp; AI</a>
+        <a href="#g-track" data-sec="g-track"><span>09</span>Track progress</a>
+        <a href="#g-help" data-sec="g-help"><span>10</span>Troubleshooting</a>
+      </nav>
+
+      <div>
+        <div class="g-hero">
+          <div class="cap">How to use</div>
+          <h2>Swing<b>Lab</b> in 2 minutes</h2>
+          <p>Film one swing from the side, drop it in, and SwingLab tracks 33 body points to show how well the hitter moves energy from the ground up to the bat. Nothing is uploaded — the video stays on your phone.</p>
+          <div class="flow">
+            <a href="#g-film" data-sec="g-film"><i>1</i><b>Film</b><small>Side-on, hip height, slow-mo if you can</small></a>
+            <a href="#g-analyze" data-sec="g-analyze"><i>2</i><b>Analyze</b><small>Choose the clip, wait ~30 s</small></a>
+            <a href="#g-score" data-sec="g-score"><i>3</i><b>Review</b><small>Grades, replay, drills</small></a>
+            <a href="#g-track" data-sec="g-track"><i>4</i><b>Track</b><small>Save &amp; compare over time</small></a>
+          </div>
+        </div>
+
+        <section class="gsec" id="g-hitter">
+          <h3><span class="n">1</span>Pick a hitter</h3>
+          <p>Hitters appear as chips in the bar at the top of the <b>Analyze</b> tab. Swings are saved to whoever is selected, and each hitter gets their own history.</p>
+          <ol class="steps">
+            <li>Tap <span class="kbd">+ Hitter</span>, type a name and choose <b>Right</b> or <b>Left</b> for how they bat.</li>
+            <li>Tap a hitter’s chip to select them — it turns orange and their history appears below.</li>
+            <li>Tap the selected chip again to <b>edit</b>, <b>deselect</b> or <b>delete</b> that hitter.</li>
+          </ol>
+          <div class="tip">Batting side matters. SwingLab uses it to decide which arm and leg are the “lead” side — the wrong side gives wrong lead-arm and front-leg numbers. Picking a hitter sets it automatically.</div>
+        </section>
+
+        <section class="gsec" id="g-film">
+          <h3><span class="n">2</span>Film the swing</h3>
+          <div class="gsplit">
+            <div>
+              <p>Good video is 90% of good numbers. The camera needs to see the whole body from the side for the entire swing.</p>
+              <ul class="checks">
+                <li>Side-on: 3rd-base side for a righty, 1st-base side for a lefty</li>
+                <li>Camera at hip height, on a tripod or fence</li>
+                <li>10–15 ft away</li>
+                <li>Head to feet in frame through the finish</li>
+                <li>One swing, trimmed to 2–4 seconds</li>
+                <li>Even light, nobody walking through the shot</li>
+              </ul>
+            </div>
+            <figure class="gfig"><div id="gFilmGuide"></div><figcaption>Camera square to the hitter’s side</figcaption></figure>
+          </div>
+          <h4>Slow motion &amp; the Clip speed setting</h4>
+          <p>Slow-motion video (120 or 240 fps) gives far sharper timing numbers. But if the clip <b>plays back slowed down</b>, tell SwingLab — otherwise it thinks the swing really took that long and every speed reads too low. Set <b>Clip speed</b> on the upload screen before choosing the video.</p>
+          <table class="gtable">
+            <thead><tr><th>When you play the clip in Photos…</th><th>Clip speed</th></tr></thead>
+            <tbody>
+              <tr><td>It plays at normal speed (regular video, or high-fps that plays in real time)</td><td class="mono">Real</td></tr>
+              <tr><td>It plays at half speed (60 fps slowed to 30)</td><td class="mono">½×</td></tr>
+              <tr><td>It plays at quarter speed (120 fps slo-mo)</td><td class="mono">¼×</td></tr>
+              <tr><td>It plays at eighth speed (240 fps slo-mo)</td><td class="mono">⅛×</td></tr>
+            </tbody>
+          </table>
+          <div class="tip">Not sure? Analyze it, then check the <b>CAPTURE</b> chip on the results. If speeds look far too low and the clip was slo-mo, tap <b>New swing</b>, change Clip speed and run it again.</div>
+        </section>
+
+        <section class="gsec" id="g-analyze">
+          <h3><span class="n">3</span>Analyze</h3>
+          <ol class="steps">
+            <li>On the <b>Analyze</b> tab, check <b>Bats</b> and <b>Clip speed</b>, then tap <span class="kbd">Choose video</span> (or drag a file onto the box on a computer).</li>
+            <li>The first time, the pose engine downloads (~10 MB). After that it’s cached.</li>
+            <li>You’ll see the clip with a live skeleton while it tracks. If the skeleton isn’t on the hitter, tap <span class="kbd">Cancel</span> and re-film.</li>
+            <li>Results open automatically when tracking finishes — usually under a minute.</li>
+          </ol>
+          <div class="tip warn">Everything runs on your device. The video is never uploaded; only the skeleton points and scores are saved when you tap Save.</div>
+        </section>
+
+        <section class="gsec" id="g-score">
+          <h3><span class="n">4</span>Read the scoreboard</h3>
+          <p>The big number is the <b>Swing Index</b> (0–100), a weighted blend of all seven metrics. <b style="color:var(--grass)">Green</b> is 78+, <b style="color:var(--amber)">amber</b> 58–77, <b style="color:var(--stitch)">red</b> below 58. Next to it, three letter grades group the metrics into what a coach looks for:</p>
+          <div class="demo">
+            <div class="grade"><b style="color:var(--grass)">A</b><div><span>Sequence</span><em>Order &amp; timing</em></div></div>
+            <div class="grade"><b style="color:var(--amber)">C</b><div><span>Power</span><em>Separation &amp; speed</em></div></div>
+            <div class="grade"><b style="color:var(--stitch)">D</b><div><span>Stability</span><em>Head &amp; front leg</em></div></div>
+          </div>
+          <p>Grades: <b>A</b> 90+, <b>B</b> 80–89, <b>C</b> 70–79, <b>D</b> 60–69, <b>F</b> below 60.</p>
+          <h4>Can I trust these numbers?</h4>
+          <p>The chips under the score tell you how good the data was:</p>
+          <div class="demo">
+            <span class="cchip good">TRACKING <b>88%</b></span>
+            <span class="cchip warn">CAPTURE <b>60 fps</b></span>
+            <span class="cchip good">LAUNCH→CONTACT <b>14</b> frames</span>
+          </div>
+          <table class="gtable stack">
+            <thead><tr><th>Chip</th><th>Means</th><th>Green</th></tr></thead>
+            <tbody>
+              <tr><td>Tracking</td><td data-l="Means">How clearly the key joints were seen</td><td data-l="Green" class="mono">70%+</td></tr>
+              <tr><td>Capture</td><td data-l="Means">Real frames per second analyzed</td><td data-l="Green" class="mono">100 fps+</td></tr>
+              <tr><td>Launch→contact</td><td data-l="Means">Frames between swing start and contact</td><td data-l="Green" class="mono">6+ frames</td></tr>
+            </tbody>
+          </table>
+          <div class="tip">Amber or red chips? Use the numbers for trends across several swings rather than judging one swing.</div>
+        </section>
+
+        <section class="gsec" id="g-replay">
+          <h3><span class="n">5</span>Replay &amp; swing phases</h3>
+          <p>The replay card has two views — switch with the toggle in its top-right corner:</p>
+          <ul class="checks">
+            <li><b>Film</b> — your clip with the skeleton and a gold hand path drawn on top</li>
+            <li><b>3D</b> — drag to rotate, pinch or scroll to zoom</li>
+          </ul>
+          <p style="margin-top:10px">Drag the slider or press ▶ to play. Labels under the slider mark the five phases — tap one to jump there:</p>
+          <div class="phase-demo">
+            <div><b>Load</b><span>Shoulders coiled back the furthest</span></div>
+            <div><b>Plant</b><span>Front foot lands</span></div>
+            <div><b>Launch</b><span>Hips start to fire</span></div>
+            <div class="ct"><b>Contact</b><span>Bat meets ball</span></div>
+            <div><b>Finish</b><span>Hands slow down after contact</span></div>
+          </div>
+          <h4>Fixing the contact frame</h4>
+          <p>Contact is estimated from hand speed and arm extension. If the red <b>Contact</b> marker is off, scrub to the exact frame the bat meets the ball and tap <span class="kbd">Set contact here</span>. Every score recalculates, and the setting is saved with the swing. <span class="kbd">Auto</span> puts it back.</p>
+          <div class="tip warn">Saved swings show the skeleton only in Film view — the video itself is never stored.</div>
+        </section>
+
+        <section class="gsec" id="g-chart">
+          <h3><span class="n">6</span>The kinematic sequence chart</h3>
+          <div class="gsplit">
+            <div>
+              <p>Each line is how fast one body part is rotating or moving, scaled to its own peak. A powerful swing passes energy up the chain like cracking a whip, so the peaks should arrive <b>left to right in this order</b>:</p>
+              <ol class="steps">
+                <li><b style="color:var(--clay)">Pelvis</b> — the hips fire first</li>
+                <li><b style="color:var(--sky)">Torso</b> — shoulders follow</li>
+                <li><b style="color:var(--amber)">Lead arm</b> — the arm whips through</li>
+                <li><b style="color:var(--grass)">Hands</b> — fastest, right at contact</li>
+              </ol>
+              <p style="margin-top:10px">The x-axis is milliseconds from contact (0 = contact, the red dashed line). Gaps of roughly 25–90 ms between peaks are ideal. Peaks bunched together or out of order mean energy is leaking.</p>
+            </div>
+            <figure class="gfig"><svg viewBox="0 0 300 170" role="img" aria-label="Four speed curves peaking in order: pelvis, torso, lead arm, hands, with hands peaking at contact"><line x1="14" x2="290" y1="144.0" y2="144.0" stroke="rgba(236,231,221,.07)"/><line x1="14" x2="290" y1="83.0" y2="83.0" stroke="rgba(236,231,221,.07)"/><line x1="14" x2="290" y1="22.0" y2="22.0" stroke="rgba(236,231,221,.07)"/><line x1="219.0" x2="219.0" y1="18" y2="144" stroke="#E23B2E" stroke-width="1.4" stroke-dasharray="4 3"/><text x="219.0" y="14" fill="#E23B2E" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="middle">CONTACT</text><path d="M14.0,143.9 L17.2,143.9 L20.3,143.9 L23.5,143.8 L26.6,143.8 L29.8,143.6 L32.9,143.5 L36.1,143.3 L39.2,143.0 L42.4,142.6 L45.5,142.2 L48.7,141.5 L51.9,140.7 L55.0,139.6 L58.2,138.3 L61.3,136.6 L64.5,134.6 L67.6,132.1 L70.8,129.2 L73.9,125.7 L77.1,121.6 L80.2,117.0 L83.4,111.8 L86.5,105.9 L89.7,99.6 L92.9,92.7 L96.0,85.4 L99.2,77.8 L102.3,70.0 L105.5,62.2 L108.6,54.7 L111.8,47.5 L114.9,40.8 L118.1,34.9 L121.2,30.0 L124.4,26.2 L127.6,23.5 L130.7,22.2 L133.9,22.2 L137.0,23.5 L140.2,26.2 L143.3,30.0 L146.5,34.9 L149.6,40.8 L152.8,47.5 L155.9,54.7 L159.1,62.2 L162.3,70.0 L165.4,77.8 L168.6,85.4 L171.7,92.7 L174.9,99.6 L178.0,105.9 L181.2,111.8 L184.3,117.0 L187.5,121.6 L190.6,125.7 L193.8,129.2 L196.9,132.1 L200.1,134.6 L203.3,136.6 L206.4,138.3 L209.6,139.6 L212.7,140.7 L215.9,141.5 L219.0,142.2 L222.2,142.6 L225.3,143.0 L228.5,143.3 L231.6,143.5 L234.8,143.6 L238.0,143.8 L241.1,143.8 L244.3,143.9 L247.4,143.9 L250.6,143.9 L253.7,144.0 L256.9,144.0 L260.0,144.0 L263.2,144.0 L266.3,144.0 L269.5,144.0 L272.7,144.0 L275.8,144.0 L279.0,144.0 L282.1,144.0 L285.3,144.0 L288.4,144.0" fill="none" stroke="#E07A3E" stroke-width="2.6" stroke-linejoin="round"/><circle cx="132.3" cy="22.0" r="3.6" fill="#E07A3E"/><path d="M14.0,144.0 L17.2,144.0 L20.3,144.0 L23.5,144.0 L26.6,144.0 L29.8,144.0 L32.9,144.0 L36.1,144.0 L39.2,144.0 L42.4,144.0 L45.5,144.0 L48.7,144.0 L51.9,144.0 L55.0,144.0 L58.2,143.9 L61.3,143.9 L64.5,143.8 L67.6,143.8 L70.8,143.6 L73.9,143.5 L77.1,143.2 L80.2,142.9 L83.4,142.4 L86.5,141.7 L89.7,140.9 L92.9,139.7 L96.0,138.2 L99.2,136.3 L102.3,134.0 L105.5,131.0 L108.6,127.5 L111.8,123.3 L114.9,118.3 L118.1,112.6 L121.2,106.1 L124.4,99.0 L127.6,91.2 L130.7,82.9 L133.9,74.4 L137.0,65.7 L140.2,57.1 L143.3,48.9 L146.5,41.4 L149.6,34.8 L152.8,29.4 L155.9,25.3 L159.1,22.8 L162.3,22.0 L165.4,22.8 L168.6,25.3 L171.7,29.4 L174.9,34.8 L178.0,41.4 L181.2,48.9 L184.3,57.1 L187.5,65.7 L190.6,74.4 L193.8,82.9 L196.9,91.2 L200.1,99.0 L203.3,106.1 L206.4,112.6 L209.6,118.3 L212.7,123.3 L215.9,127.5 L219.0,131.0 L222.2,134.0 L225.3,136.3 L228.5,138.2 L231.6,139.7 L234.8,140.9 L238.0,141.7 L241.1,142.4 L244.3,142.9 L247.4,143.2 L250.6,143.5 L253.7,143.6 L256.9,143.8 L260.0,143.8 L263.2,143.9 L266.3,143.9 L269.5,144.0 L272.7,144.0 L275.8,144.0 L279.0,144.0 L282.1,144.0 L285.3,144.0 L288.4,144.0" fill="none" stroke="#5BA9C8" stroke-width="2.6" stroke-linejoin="round"/><circle cx="162.3" cy="22.0" r="3.6" fill="#5BA9C8"/><path d="M14.0,144.0 L17.2,144.0 L20.3,144.0 L23.5,144.0 L26.6,144.0 L29.8,144.0 L32.9,144.0 L36.1,144.0 L39.2,144.0 L42.4,144.0 L45.5,144.0 L48.7,144.0 L51.9,144.0 L55.0,144.0 L58.2,144.0 L61.3,144.0 L64.5,144.0 L67.6,144.0 L70.8,144.0 L73.9,144.0 L77.1,144.0 L80.2,144.0 L83.4,144.0 L86.5,144.0 L89.7,144.0 L92.9,144.0 L96.0,143.9 L99.2,143.9 L102.3,143.9 L105.5,143.8 L108.6,143.6 L111.8,143.4 L114.9,143.1 L118.1,142.6 L121.2,142.0 L124.4,141.1 L127.6,139.8 L130.7,138.2 L133.9,136.0 L137.0,133.2 L140.2,129.6 L143.3,125.2 L146.5,119.9 L149.6,113.6 L152.8,106.3 L155.9,98.2 L159.1,89.3 L162.3,79.8 L165.4,70.0 L168.6,60.2 L171.7,50.8 L174.9,42.1 L178.0,34.6 L181.2,28.6 L184.3,24.4 L187.5,22.3 L190.6,22.3 L193.8,24.4 L196.9,28.6 L200.1,34.6 L203.3,42.1 L206.4,50.8 L209.6,60.2 L212.7,70.0 L215.9,79.8 L219.0,89.3 L222.2,98.2 L225.3,106.3 L228.5,113.6 L231.6,119.9 L234.8,125.2 L238.0,129.6 L241.1,133.2 L244.3,136.0 L247.4,138.2 L250.6,139.8 L253.7,141.1 L256.9,142.0 L260.0,142.6 L263.2,143.1 L266.3,143.4 L269.5,143.6 L272.7,143.8 L275.8,143.9 L279.0,143.9 L282.1,143.9 L285.3,144.0 L288.4,144.0" fill="none" stroke="#E8B84B" stroke-width="2.6" stroke-linejoin="round"/><circle cx="189.1" cy="22.0" r="3.6" fill="#E8B84B"/><path d="M14.0,144.0 L17.2,144.0 L20.3,144.0 L23.5,144.0 L26.6,144.0 L29.8,144.0 L32.9,144.0 L36.1,144.0 L39.2,144.0 L42.4,144.0 L45.5,144.0 L48.7,144.0 L51.9,144.0 L55.0,144.0 L58.2,144.0 L61.3,144.0 L64.5,144.0 L67.6,144.0 L70.8,144.0 L73.9,144.0 L77.1,144.0 L80.2,144.0 L83.4,144.0 L86.5,144.0 L89.7,144.0 L92.9,144.0 L96.0,144.0 L99.2,144.0 L102.3,144.0 L105.5,144.0 L108.6,144.0 L111.8,144.0 L114.9,144.0 L118.1,144.0 L121.2,144.0 L124.4,144.0 L127.6,144.0 L130.7,144.0 L133.9,143.9 L137.0,143.9 L140.2,143.8 L143.3,143.7 L146.5,143.5 L149.6,143.2 L152.8,142.6 L155.9,141.9 L159.1,140.7 L162.3,139.1 L165.4,136.9 L168.6,133.9 L171.7,129.9 L174.9,124.8 L178.0,118.5 L181.2,110.9 L184.3,102.1 L187.5,92.1 L190.6,81.3 L193.8,70.0 L196.9,58.7 L200.1,48.0 L203.3,38.5 L206.4,30.7 L209.6,25.2 L212.7,22.4 L215.9,22.4 L219.0,25.2 L222.2,30.7 L225.3,38.5 L228.5,48.0 L231.6,58.7 L234.8,70.0 L238.0,81.3 L241.1,92.1 L244.3,102.1 L247.4,110.9 L250.6,118.5 L253.7,124.8 L256.9,129.9 L260.0,133.9 L263.2,136.9 L266.3,139.1 L269.5,140.7 L272.7,141.9 L275.8,142.6 L279.0,143.2 L282.1,143.5 L285.3,143.7 L288.4,143.8" fill="none" stroke="#6FA85A" stroke-width="2.6" stroke-linejoin="round"/><circle cx="214.3" cy="22.0" r="3.6" fill="#6FA85A"/><text x="61.3" y="162" fill="#8F98A5" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="middle">-200</text><text x="140.2" y="162" fill="#8F98A5" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="middle">-100</text><text x="219.0" y="162" fill="#8F98A5" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="middle">0</text><text x="290" y="162" fill="#8F98A5" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="end">ms</text></svg><figcaption>An efficient sequence: each peak a beat after the last</figcaption></figure>
+          </div>
+        </section>
+
+        <section class="gsec" id="g-metrics">
+          <h3><span class="n">7</span>The 7 metrics</h3>
+          <p>Each metric scores 100 inside its target range and drops off outside it. Metrics tagged <span class="est" style="cursor:default">± est</span> come from depth, the least precise thing a single camera measures — watch their trend over several swings more than any single value.</p>
+          <table class="gtable stack">
+            <thead><tr><th>Metric</th><th>What it measures</th><th>Target</th></tr></thead>
+            <tbody>
+              <tr><td>Sequence order <span class="est">± est</span></td><td data-l="Measures">Do pelvis, torso, arm and hands peak in that order? Each swap costs points.</td><td data-l="Target" class="mono">In order</td></tr>
+              <tr><td>Timing / lag <span class="est">± est</span></td><td data-l="Measures">Average gap between those peaks</td><td data-l="Target" class="mono">25–90 ms</td></tr>
+              <tr><td>Hip–shoulder separation <span class="est">± est</span></td><td data-l="Measures">How far the shoulders stay closed while the hips open (“X-factor”)</td><td data-l="Target" class="mono">30–55°</td></tr>
+              <tr><td>Pelvis rotation speed <span class="est">± est</span></td><td data-l="Measures">Peak turning speed of the hips — the engine</td><td data-l="Target" class="mono">450–900 °/s</td></tr>
+              <tr><td>Peak hand speed</td><td data-l="Measures">Fastest wrist speed, a stand-in for bat speed</td><td data-l="Target" class="mono">5–11 m/s</td></tr>
+              <tr><td>Head stability</td><td data-l="Measures">How far the head drifts from launch to contact</td><td data-l="Target" class="mono">≤ 5 cm</td></tr>
+              <tr><td>Front-leg block</td><td data-l="Measures">How much the front knee straightens into contact — a firm front side</td><td data-l="Target" class="mono">+15–55°</td></tr>
+            </tbody>
+          </table>
+          <div class="tip warn">Targets are general ranges from hitting research, not validated for any age group. Compare a hitter to themselves over time first.</div>
+        </section>
+
+        <section class="gsec" id="g-drills">
+          <h3><span class="n">8</span>Drills &amp; AI coaching</h3>
+          <p><b>Prescribed drills</b> picks up to three drills for the lowest-scoring metrics (anything under 78), each with why it helps and sets/reps.</p>
+          <p><b>AI coaching</b> (optional) writes a short coaching note from the numbers: the top two fixes, a drill for each and a feel cue. Tap <span class="kbd">AI</span> in the hitter bar, paste your Cloudflare Worker URL and save — then <span class="kbd">Generate AI coaching</span> appears on every result. Only the metrics are sent, never video.</p>
+        </section>
+
+        <section class="gsec" id="g-track">
+          <h3><span class="n">9</span>Save &amp; track progress</h3>
+          <ol class="steps">
+            <li>Tap <span class="kbd">Save to [name]</span> on the scoreboard. No hitter selected? You’ll be asked to pick or add one.</li>
+            <li><b>Swing history</b> lists every saved swing with its score and grades, plus a trend line. <span class="kbd">Load</span> reopens a swing; <span class="kbd">✕</span> deletes it.</li>
+            <li><span class="kbd">Compare A/B</span> overlays two swings — <b style="color:var(--clay)">orange</b> is A, <b style="color:var(--sky)">blue</b> is B — lined up at contact. Slide to see milliseconds before or after, and read the table for what improved (<b style="color:var(--grass)">+</b>) or slipped (<b style="color:var(--stitch)">−</b>).</li>
+          </ol>
+          <div class="tip">Film from the same spot and angle each session. Comparisons are only as fair as the camera setup.</div>
+        </section>
+
+        <section class="gsec" id="g-help">
+          <h3><span class="n">10</span>Troubleshooting</h3>
+          <table class="gtable stack">
+            <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>“Couldn’t track the body”</td><td data-l="Fix">Whole body in frame, side-on, better light, plain background. Trim out anyone else in the shot.</td></tr>
+              <tr><td>“This video won’t play here”</td><td data-l="Fix">iPhone HEVC files can fail in some browsers. On iPhone: Settings → Camera → Formats → <b>Most Compatible</b>, then re-film or re-export.</td></tr>
+              <tr><td>Speeds look far too low</td><td data-l="Fix">The clip probably plays in slow motion — set <b>Clip speed</b> and analyze again.</td></tr>
+              <tr><td>Contact marker in the wrong spot</td><td data-l="Fix">Scrub to the true contact frame and tap <b>Set contact here</b>.</td></tr>
+              <tr><td>History says Offline</td><td data-l="Fix">Check your connection. History is tied to this browser — clearing site data or switching devices starts a fresh history.</td></tr>
+              <tr><td>Pose engine didn’t load</td><td data-l="Fix">Needs an internet connection the first time, and the https address (not a downloaded file).</td></tr>
+            </tbody>
+          </table>
+          <h4>Put SwingLab on your home screen</h4>
+          <p><b>iPhone:</b> open the site in Safari → Share → <b>Add to Home Screen</b>. <b>Android:</b> Chrome → ⋮ → <b>Install app</b>. It opens full-screen like a regular app.</p>
+          <div class="gcta">
+            <button class="btn primary" data-goto="analyze">Analyze a swing</button>
+            <button class="btn ghost" data-goto="top">Back to top</button>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 
   <div class="foot">
@@ -1238,7 +1564,7 @@ function renderConf(a){
   if(q.coarse||q.effFps<50) notes.push('Timing and speeds need more frames — film at 120–240 fps for sharp kinematics.');
   if(clipMeta && analysis===a && clipMeta.slow===1 && clipMeta.fileDur>8)
     notes.push('Long clip analyzed at real speed. If it plays in slow motion, set Clip speed and re-run — otherwise every speed reads too low.');
-  $('#sbFoot').innerHTML=chips.join('')+`<span class="sb-note">${notes.join(' ')}</span>`;
+  $('#sbFoot').innerHTML=chips.join('')+`<button class="linkbtn" data-guide="g-score">Can I trust this?</button><span class="sb-note">${notes.join(' ')}</span>`;
 }
 
 /* ---- kinematic sequence chart (zoomed to the swing, x = ms from contact) ---- */
@@ -1884,6 +2210,55 @@ $('#compareBtn').addEventListener('click',openCompare);
 $('#cmpClose').addEventListener('click',closeCompare);
 $('#cmpA').addEventListener('change',rebuildCompare);
 $('#cmpB').addEventListener('change',rebuildCompare);
+
+
+/* ===================== TABS + GUIDE ===================== */
+$('#gFilmGuide').innerHTML=FILM_GUIDE;
+const scrollMem={analyze:0,guide:0};
+let curTab='analyze';
+function markGuideSeen(){ try{ localStorage.setItem('sl_seenGuide','1'); }catch(e){} $('#welcome').hidden=true; }
+try{ if(localStorage.getItem('sl_seenGuide')!=='1') $('#welcome').hidden=false; }catch(e){ $('#welcome').hidden=false; }
+$('#welcomeX').addEventListener('click',markGuideSeen);
+
+function showTab(t,sec){
+  const g=t==='guide';
+  if(t!==curTab) scrollMem[curTab]=window.scrollY;
+  curTab=t;
+  $('#appView').hidden=g; $('#guideView').hidden=!g;
+  $('#tabAnalyze').setAttribute('aria-selected',String(!g));
+  $('#tabGuide').setAttribute('aria-selected',String(g));
+  try{ history.replaceState(null,'',g?('#'+(sec||'guide')):location.pathname+location.search); }catch(e){}
+  if(g){
+    markGuideSeen(); stopPlayback(); stop3DLoop();
+    const el=sec&&document.getElementById(sec);
+    requestAnimationFrame(()=>{ if(el) el.scrollIntoView({block:'start'}); else window.scrollTo({top:scrollMem.guide}); });
+  }else{
+    if(view==='3d' && renderer && analysis) start3DLoop();
+    requestAnimationFrame(()=>window.scrollTo({top:scrollMem.analyze}));
+  }
+}
+$('#tabAnalyze').addEventListener('click',()=>showTab('analyze'));
+$('#tabGuide').addEventListener('click',()=>showTab('guide'));
+// any element with data-guide="section-id" opens the guide at that section (works for buttons rendered later too)
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-guide]'); if(b){ e.preventDefault(); showTab('guide',b.dataset.guide||null); return; }
+  const s=e.target.closest('[data-sec]');
+  if(s){ e.preventDefault(); const el=document.getElementById(s.dataset.sec); if(el){ el.scrollIntoView({behavior:'smooth',block:'start'}); try{history.replaceState(null,'','#'+s.dataset.sec);}catch(err){} } return; }
+  const go=e.target.closest('[data-goto]');
+  if(go){ if(go.dataset.goto==='analyze'){ scrollMem.analyze=0; showTab('analyze'); } else window.scrollTo({top:0,behavior:'smooth'}); }
+});
+// highlight the section being read
+const tocLinks=[...document.querySelectorAll('#toc a')];
+const secObs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{ if(en.isIntersecting){
+    tocLinks.forEach(a=>a.classList.toggle('on',a.dataset.sec===en.target.id));
+    const on=tocLinks.find(a=>a.dataset.sec===en.target.id);
+    if(on && getComputedStyle($('#toc')).flexDirection==='row') on.scrollIntoView({inline:'center',block:'nearest'});
+  }});
+},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('.gsec').forEach(s=>secObs.observe(s));
+// open straight to the guide from a link like …/#guide or …/#g-metrics
+(()=>{ const h=location.hash.slice(1); if(h==='guide') showTab('guide'); else if(/^g-/.test(h)&&document.getElementById(h)) showTab('guide',h); })();
 
 setSync('work','Connecting…');
 initCloud();
